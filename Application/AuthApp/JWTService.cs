@@ -40,9 +40,9 @@ namespace Application.AuthApp
             };
 
             var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(
-                    _configuration["Jwt:SigningKey"]
-                    ?? throw new InvalidOperationException("JWT Signing Key is missing.")));
+            Convert.FromBase64String(
+                _configuration["Jwt:SigningKey"]
+                ?? throw new InvalidOperationException("JWT Signing Key is missing.")));
 
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
 

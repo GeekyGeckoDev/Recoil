@@ -15,4 +15,14 @@ namespace Infrastructure.Persistence
             return new RecoilDbContext(optionsBuilder.Options);
         }
     }
+
+    public class RecoilMonitoringDbContextFactory : IDesignTimeDbContextFactory<RecoilMonitoringDbContext>
+    {
+        public RecoilMonitoringDbContext CreateDbContext(string[] args)
+        {
+            var optionsBuilder = new DbContextOptionsBuilder<RecoilMonitoringDbContext>();
+            optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=RecoilMonitoringDb;Encrypt = False; Integrated Security =True;TrustServerCertificate=True; Trusted_Connection = True");
+            return new RecoilMonitoringDbContext(optionsBuilder.Options);
+        }
+    }
 }

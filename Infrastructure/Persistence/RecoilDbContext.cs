@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Monitoring.Contracts.Events;
 using Monitoring.Domain.Entites;
-using Monitoring.Domain.Entities.Monitoring;
 using Monitoring.SDK.Extensions;
 using System;
 using System.Collections.Generic;
@@ -32,6 +31,8 @@ namespace Infrastructure.Persistence
         public DbSet<Evidence> Evidence { get; set; }
         public DbSet<Incident> Incidents { get; set; }
 
+        public DbSet<IncidentAssignment> IncidentAssignments { get; set; }
+
         public DbSet<IncidentImpactChange> IncidentImpactChanges { get; set; }
 
         public DbSet<IncidentTimelineEvent> IncidentTimelineEvents { get; set; }
@@ -48,8 +49,6 @@ namespace Infrastructure.Persistence
         public DbSet<ExceptionLog> ExceptionLogs { get; set; }
         public DbSet<WatchLog> WatchLogs { get; set; }
         public DbSet<SecurityEvent> SecurityEvents { get; set; }
-
-        public DbSet<MonitoringEventRecord> MonitoringEvents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -74,6 +73,14 @@ namespace Infrastructure.Persistence
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(RecoilDbContext).Assembly);
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(MonitoringSdkServiceCollectionExtensions).Assembly);
+
+            modelBuilder.Entity<SecurityEvent>()
+    .Property(e => e.Metadata)
+    .HasConversion(
+        v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+        v => JsonSerializer.Deserialize<Dictionary<string, object>>(
+                 v, (JsonSerializerOptions?)null)
+             ?? new Dictionary<string, object>());
         }
 
 
@@ -88,7 +95,9 @@ namespace Infrastructure.Persistence
 
         private void SetAuditTimestamps()
         {
-            var now = DateTime.UtcNow;
+            var now = DateTimeOffset.UtcNow;
+
+            var nowT = DateTime.UtcNow;
 
             foreach (var entry in ChangeTracker.Entries())
             {
@@ -104,7 +113,7 @@ namespace Infrastructure.Persistence
                 if (entry.State is EntityState.Added or EntityState.Modified &&
                     entry.Properties.Any(p => p.Metadata.Name == "ModifiedAt"))
                 {
-                    entry.Property("ModifiedAt").CurrentValue = now;
+                    entry.Property("ModifiedAt").CurrentValue = nowT;
                 }
             }
         }

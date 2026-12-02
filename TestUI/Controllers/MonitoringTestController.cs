@@ -26,6 +26,12 @@ namespace TestUI.Controllers
             });
         }
 
+        [HttpGet("bad-request")]
+        public IActionResult BadRequest()
+        {
+            return StatusCode(400);
+        }
+
         [HttpGet("slow")]
         public async Task<IActionResult> Slow()
         {

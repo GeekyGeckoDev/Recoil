@@ -7,10 +7,12 @@ namespace Application.IRepos
 {
     public interface IAlertRepository
     {
-        Task CreateAlertAsync(Alert alert);
+        Task<Guid> CreateAlertAsync(Alert alert);
 
         Task UpdateAlertAsync(Alert alert);
 
         Task<Alert> GetAlertByIdAsync(Guid id);
+
+        Task<List<Alert>> GetAllAlertsAsync();
     }
 }

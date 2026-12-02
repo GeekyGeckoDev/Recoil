@@ -31,12 +31,15 @@ namespace Monitoring.AspNetCore.Middleware
         }
 
         private static HttpRequestMonitoringEvent CreateMonitoringEvent(
-    CapturedRequest request,
-    CapturedResponse response,
-    long durationMilliseconds)
+      CapturedRequest request,
+      CapturedResponse response,
+      long durationMilliseconds,
+      Guid externalEventId)
         {
             return new HttpRequestMonitoringEvent
             {
+                ExternalEventId = externalEventId,
+
                 Method = request.Method,
                 Path = request.Path,
                 QueryString = request.QueryString,
@@ -66,10 +69,14 @@ namespace Monitoring.AspNetCore.Middleware
                 return;
             }
 
+            var externalEventId = Guid.NewGuid();
+
+            context.Items[MonitoringRequestContext.ExternalEventIdKey] =
+                externalEventId;
+
             var stopwatch = Stopwatch.StartNew();
 
             var requestLog = await LogRequestAsync(context);
-
             var responseLog = await LogResponseAsync(context);
 
             stopwatch.Stop();
@@ -77,12 +84,15 @@ namespace Monitoring.AspNetCore.Middleware
             var monitoringEvent = CreateMonitoringEvent(
                 requestLog,
                 responseLog,
-                stopwatch.ElapsedMilliseconds);
+                stopwatch.ElapsedMilliseconds,
+                externalEventId);
 
             var queued = _eventQueue.TryEnqueue(monitoringEvent);
 
             Console.WriteLine(
-                $"Monitoring event queued: {queued} | {monitoringEvent.EventId}");
+                $"Monitoring event queued: {queued} | " +
+                $"EventId: {monitoringEvent.EventId} | " +
+                $"ExternalEventId: {monitoringEvent.ExternalEventId}");
         }
 
         private bool ShouldExclude(HttpContext context)

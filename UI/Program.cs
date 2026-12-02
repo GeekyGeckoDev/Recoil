@@ -41,10 +41,12 @@ builder.Services.AddSingleton<ITokenStore, TokenStore>();
 builder.Services.AddTransient<AuthHeaderHandler>();
 
 builder.Services.AddScoped<MonitoringHubClient>();
+builder.Services.AddScoped<AlertHubClient>();
 
 //Bases fpr authHandler
 
 var userBase = builder.Configuration["ApiSettings:UserBaseUrl"];
+var incidentBase = builder.Configuration["Incident:IncidentUrl"];
 
 builder.Services.AddHttpClient<AuthClient>(c =>
 {
@@ -57,6 +59,20 @@ builder.Services.AddHttpClient<RegisterClient>(c =>
     c.BaseAddress = new Uri(userBase!);
 })
     .AddHttpMessageHandler<AuthHeaderHandler>();
+
+builder.Services.AddHttpClient<AssignmentClient>(c =>
+{
+    c.BaseAddress = new Uri(incidentBase!);
+})
+    .AddHttpMessageHandler<AuthHeaderHandler>();
+
+builder.Services.AddHttpClient<IncidentClient>(c =>
+{
+    c.BaseAddress = new Uri(incidentBase!);
+})
+    .AddHttpMessageHandler<AuthHeaderHandler>();
+
+
 
 
 //

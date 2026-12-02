@@ -28,6 +28,15 @@ namespace APIAuthentication.Controllers
 
             return Ok(result);
         }
+
+
+        [HttpGet("get-users")]
+        public async Task<IActionResult> GetAllUsersAsync ()
+        {
+            var result = await _userManagerService.GetAllUsersAsync();
+
+            return Ok(result);
+        }
     }
 }
 

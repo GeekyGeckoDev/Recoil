@@ -1,15 +1,22 @@
 using Application.AuthApp;
+using Application.Common.Events;
+using Application.Common.Events.EventHandlers;
 using Application.IRepos;
 using Application.IServices;
 using Application.Services;
 using Application.UserSessionApp;
+using Domain.Events.Alerts;
 using Infrastructure;
+using Infrastructure.Events;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +29,17 @@ builder.Services.AddDbContext<RecoilDbContext>(options =>
 var signingKey = builder.Configuration["Jwt:SigningKey"]
     ?? throw new InvalidOperationException("JWT Signing Key is missing.");
 
+
+
 var keyBytes = Convert.FromBase64String(signingKey);
+
+var fingerprint = Convert.ToHexString(
+    SHA256.HashData(keyBytes));
+
+Console.WriteLine($"JWT signing fingerprint: {fingerprint}");
+
+
+
 
 // Controllers & OpenAPI
 builder.Services.AddControllers();
@@ -50,6 +67,9 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserCrudRepository, UserCrudRepository>();
 builder.Services.AddScoped<IUserGetRepository, UserGetRepository>();
 builder.Services.AddScoped<IUserValidationRepository, UserValidationRepository>();
+builder.Services.AddScoped<
+    IDomainEventDispatcher,
+    DomainEventDispatcher>();
 
 //Add Cors
 
@@ -88,6 +108,7 @@ builder.Services
             ClockSkew = TimeSpan.FromMinutes(1)
         };
     });
+
 
 
 

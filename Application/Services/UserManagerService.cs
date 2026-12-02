@@ -18,16 +18,19 @@ namespace Application.Services
 
         private readonly IValidationManagerService _validationManagerService;
 
+        private readonly IUserGetService _userGetService;
+
         private readonly IUnitOfWork _unitOfWork;
 
 
 
         public UserManagerService(IUserCrudService userCrudService, IPasswordHasherService passwordHasherService,
-            IValidationManagerService validationManagerService, IUnitOfWork unitOfWork)
+            IValidationManagerService validationManagerService, IUserGetService userGetService, IUnitOfWork unitOfWork)
         {
             _userCrudService = userCrudService;
             _passwordHasherService = passwordHasherService;
             _validationManagerService = validationManagerService;
+            _userGetService = userGetService;
             _unitOfWork = unitOfWork;
 
 
@@ -61,6 +64,21 @@ namespace Application.Services
             {
                 return RuleResult.Fail($"Estate creation failed: {ex.Message}");
             }
+        }
+
+        public async Task<List<UserInfoDto>> GetAllUsersAsync ()
+        {
+            var users = await _userGetService.GetAllUsersAsync();
+
+            List<UserInfoDto> userDtos = new List<UserInfoDto>();
+
+            foreach(var user in users)
+            {
+                var userDto = UserMapper.ToInfoDto(user);
+                userDtos.Add(userDto);
+                
+            }
+            return userDtos;
         }
     }
 }

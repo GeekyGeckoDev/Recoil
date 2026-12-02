@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace Domain.Entities
 {
     public class IncidentAssignment
     {
+        [Key]
         public Guid Id { get; set; }
         public Guid IncidentId { get; set; }
         public Guid EmployeeId { get; set; }
@@ -15,5 +17,10 @@ namespace Domain.Entities
 
         public DateTime? RemovedAt { get; set; }
         public Guid? RemovedBy { get; set; }
+
+        public IncidentAssignment()
+        {
+            Id = new Guid();
+        }
     }
 }

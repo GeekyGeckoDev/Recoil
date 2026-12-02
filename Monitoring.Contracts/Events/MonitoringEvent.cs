@@ -16,5 +16,6 @@ namespace Monitoring.Contracts.Events
     public abstract class MonitoringEvent
     {
         public Guid EventId { get; set; } = Guid.NewGuid();
+        public Guid ExternalEventId { get; set; }
     }
 }

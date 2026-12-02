@@ -1,10 +1,17 @@
 ﻿@page "/monitoring/live"
 
-@using UI.Clients
+@using System.Text.Json
 @using Monitoring.Contracts.Events;
+@using Microsoft.AspNetCore.Components.Authorization
+@using Monitoring.Domain.Entites
+@using UI.Clients
 @inject MonitoringHubClient HubClient
 @implements IAsyncDisposable
 @rendermode InteractiveServer
+
+
+<AuthorizeView>
+    <Authorized>
 
 <PageTitle>Live Monitoring</PageTitle>
 
@@ -63,7 +70,7 @@
                 {
                     @foreach (var monitoringEvent in _events)
                     {
-                        <tr @key="monitoringEvent.EventId">
+                        <tr @key="monitoringEvent.Id">
                             <td class="event-time">
                                 @(GetTimestamp(monitoringEvent)?
                                     .ToLocalTime()
@@ -96,6 +103,14 @@
         </table>
     </div>
 </div>
+    </Authorized>
+
+    <NotAuthorized>
+        <p>Please log in to access monitorings logs.</p>
+    </NotAuthorized>
+</AuthorizeView>
+
+
 
 <style>
     .monitoring-page {
@@ -249,7 +264,7 @@
 </style>
 
 @code {
-    private readonly List<MonitoringEvent> _events = new();
+    private readonly List<MonitoringEventRecord> _events = new();
 
     private const int MaxEvents = 200;
 
@@ -258,9 +273,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        Console.WriteLine(
-    $"LiveMonitoring initialized. HubClient: {HubClient.GetHashCode()}");
+
         HubClient.MonitoringEventReceived += HandleMonitoringEvent;
+
 
         try
         {
@@ -275,24 +290,32 @@
         }
     }
 
-    private void HandleMonitoringEvent(MonitoringEvent monitoringEvent)
+    private void HandleMonitoringEvent(MonitoringEventRecord monitoringEvent)
     {
         _ = InvokeAsync(() =>
         {
+            // Ignore an event that is already in the monitoring list.
+            if (_events.Any(e => e.Id == monitoringEvent.Id))
+                return;
+
             _events.Insert(0, monitoringEvent);
 
             if (_events.Count > MaxEvents)
-            {
                 _events.RemoveAt(_events.Count - 1);
-            }
 
             StateHasChanged();
         });
     }
 
-    private static string GetTypeLabel(MonitoringEvent monitoringEvent)
+    private void HandleMonitoringAlert(MonitoringEventRecord monitoringEvent)
     {
-        return monitoringEvent switch
+
+        HandleMonitoringEvent(monitoringEvent);
+    }
+
+    private static string GetTypeLabel(MonitoringEventRecord monitoringEvent)
+    {
+        return GetMonitoringEvent(monitoringEvent) switch
         {
             HttpRequestMonitoringEvent => "HTTP Request",
             ExceptionMonitoringEvent => "Exception",
@@ -302,9 +325,9 @@
     }
 
     private static DateTimeOffset? GetTimestamp(
-        MonitoringEvent monitoringEvent)
+        MonitoringEventRecord monitoringEvent)
     {
-        return monitoringEvent switch
+        return GetMonitoringEvent(monitoringEvent) switch
         {
             HttpRequestMonitoringEvent e => e.StartTime,
             ExceptionMonitoringEvent e => e.OccurredAt,
@@ -313,9 +336,9 @@
         };
     }
 
-    private static string GetSource(MonitoringEvent monitoringEvent)
+    private static string GetSource(MonitoringEventRecord monitoringEvent)
     {
-        return monitoringEvent switch
+        return GetMonitoringEvent(monitoringEvent) switch
         {
             HttpRequestMonitoringEvent e => e.Host,
             ExceptionMonitoringEvent e => e.Source ?? "—",
@@ -324,9 +347,9 @@
         };
     }
 
-    private static string GetSummary(MonitoringEvent monitoringEvent)
+    private static string GetSummary(MonitoringEventRecord monitoringEvent)
     {
-        return monitoringEvent switch
+        return GetMonitoringEvent(monitoringEvent) switch
         {
             HttpRequestMonitoringEvent e =>
                 $"{e.Method} {e.Path}{e.QueryString}",
@@ -341,9 +364,9 @@
         };
     }
 
-    private static string GetResultLabel(MonitoringEvent monitoringEvent)
+    private static string GetResultLabel(MonitoringEventRecord monitoringEvent)
     {
-        return monitoringEvent switch
+        return GetMonitoringEvent(monitoringEvent) switch
         {
             HttpRequestMonitoringEvent e =>
                 $"{e.ResponseStatus} · {e.DurationMilliseconds} ms",
@@ -358,9 +381,9 @@
         };
     }
 
-    private static string GetResultClass(MonitoringEvent monitoringEvent)
+    private static string GetResultClass(MonitoringEventRecord monitoringEvent)
     {
-        return monitoringEvent switch
+        return GetMonitoringEvent(monitoringEvent) switch
         {
             HttpRequestMonitoringEvent e when e.ResponseStatus >= 500 =>
                 "result-critical",
@@ -392,8 +415,9 @@
 
     public async ValueTask DisposeAsync()
     {
-
+        HubClient.MonitoringEventReceived += HandleMonitoringEvent;
         HubClient.MonitoringEventReceived -= HandleMonitoringEvent;
+
 
         // await HubClient.StopAsync();
     }
@@ -405,6 +429,28 @@
 
         return Task.CompletedTask;
     }
+
+    private static MonitoringEvent? GetMonitoringEvent(
+    MonitoringEventRecord record)
+    {
+        return record.EventType switch
+        {
+            nameof(HttpRequestMonitoringEvent) =>
+                JsonSerializer.Deserialize<HttpRequestMonitoringEvent>(
+                    record.Payload),
+
+            nameof(ExceptionMonitoringEvent) =>
+                JsonSerializer.Deserialize<ExceptionMonitoringEvent>(
+                    record.Payload),
+
+            nameof(ApplicationLogMonitoringEvent) =>
+                JsonSerializer.Deserialize<ApplicationLogMonitoringEvent>(
+                    record.Payload),
+
+            _ => null
+        };
+    }
+
 
   
 }

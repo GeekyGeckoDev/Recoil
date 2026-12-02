@@ -9,5 +9,7 @@ namespace Application.IServices
     public interface IUserManagerService
     {
         Task<RuleResult> RegisterUserAsync(UserRegistrationDto userRegistrationDto);
+
+        Task<List<UserInfoDto>> GetAllUsersAsync();
     }
 }

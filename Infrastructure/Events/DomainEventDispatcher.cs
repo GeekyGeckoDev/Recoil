@@ -13,6 +13,7 @@ namespace Infrastructure.Events
         {
             foreach (var domainEvent in domainEvents)
             {
+                var eventType = domainEvent.GetType();
                 await DispatchEventAsync((dynamic)domainEvent, cancellationToken);
             }
         }

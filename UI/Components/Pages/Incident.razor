@@ -1,0 +1,114 @@
+﻿@page "/incident"
+@page "/incident/{IncidentId:guid}"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Shared.DTOs
+@using UI.Clients
+@inject IncidentClient _incidentClient
+@rendermode InteractiveServer
+
+<AuthorizeView>
+    <Authorized>
+<h3>Incident Overview</h3>
+
+@if (_isLoading)
+{
+    <p>Loading incident...</p>
+}
+else if (_incident == null)
+{
+    <p>Incident not found.</p>
+}
+else
+{
+    <div class="incident-overview">
+
+        <section>
+            <h4>@_incident.Title</h4>
+            <p>@_incident.Description</p>
+
+            <p><strong>Status:</strong> @_incident.Status</p>
+            <p><strong>Source:</strong> @_incident.Source</p>
+            <p><strong>Created:</strong> @_incident.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
+            <p><strong>Modified:</strong> @_incident.ModifiedAt.ToString("dd-MM-yyyy HH:mm")</p>
+        </section>
+
+        <hr />
+
+        <section>
+            <h4>Incident Timeline</h4>
+
+            <p><strong>Started:</strong> @_incident.StartDateTime</p>
+            <p><strong>Detected:</strong> @FormatDate(_incident.DetectedAt)</p>
+            <p><strong>Contained:</strong> @FormatDate(_incident.ContainedAt)</p>
+            <p><strong>Eradicated:</strong> @FormatDate(_incident.EradicatedAt)</p>
+            <p><strong>Resolved:</strong> @FormatDate(_incident.ResolvedAt)</p>
+            <p><strong>Ended:</strong> @FormatDate(_incident.EndDateTime)</p>
+        </section>
+
+        <hr />
+
+        <section>
+            <h4>Playbook</h4>
+
+          
+        </section>
+
+        <hr />
+
+        <section>
+            <h4>Assignments</h4>
+        </section>
+
+        <hr />
+
+        <section>
+            <h4>Response Tasks</h4>
+          
+        </section>
+
+    </div>
+}
+    </Authorized>
+
+    
+    <NotAuthorized>
+        <p>Please log in to access this incident</p>
+    </NotAuthorized>
+
+</AuthorizeView>
+
+@code {
+    [Parameter]
+    public Guid? IncidentId { get; set; }
+
+    private IncidentInfoDto? _incident;
+    private bool _isLoading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _incident = null;
+
+        if (IncidentId.HasValue)
+        {
+            _incident = await _incidentClient.GetIncidentByIdAsync(
+                IncidentId.Value);
+        }
+
+        _isLoading = false;
+    }
+
+    private static string FormatDate(DateTime? date)
+    {
+        return date.HasValue
+            ? date.Value.ToString("dd-MM-yyyy HH:mm")
+            : "Not yet";
+    }
+
+    private static string FormatDate(DateTimeOffset? date)
+    {
+        return date.HasValue
+            ? date.Value.ToLocalTime().ToString("dd-MM-yyyy HH:mm")
+            : "Not yet";
+    }
+}

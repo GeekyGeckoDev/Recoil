@@ -14,20 +14,8 @@ namespace Domain.Entities
     public class Alert : Entity
     {
         //Adding domainEvents to the alert, så that the dispatcher can read the events directly from the alert, but not add or remove them through this property.
-        private readonly List<IDomainEvent> _domainEvents = [];
-
-        [NotMapped]
-        public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
-
-        public void AddDomainEvent(IDomainEvent domainEvent)
-        {
-            _domainEvents.Add(domainEvent);
-        }
-
-        public void ClearDomainEvent()
-        {
-            _domainEvents.Clear();
-        }
+       
+  
         public Guid Id { get; set; }
 
         //The process of setting the rules and the thresholds that determine when an alert should be triggered. This could include things like setting a threshold for CPU usage, defining what constitutes an error, etc.
@@ -61,7 +49,7 @@ namespace Domain.Entities
         public DateTimeOffset? AcknowledgedAt { get; set; }
         public Guid? AcknowledgedBy { get; set; }
 
-        public IncidentAssignment Assignment { get; set; }
+        public IncidentAssignment? Assignment { get; set; }
 
         public AlertSource Source { get; set; } = AlertSource.Internal;
 
@@ -76,26 +64,26 @@ namespace Domain.Entities
 
         public WebhookRequestLog? SourceRequestLog { get; set; }
 
-            public Alert(
-        Guid? alertConfigId,
-        IncidentImpact impactAtFireTime,
-        string message,
-        string messageFingerprint,
-        DateTimeOffset firedAt,
-        AlertSource source)
-            {
-                Id = Guid.NewGuid();
-                AlertConfigId = alertConfigId;
-                ImpactAtFireTime = impactAtFireTime;
-                Message = message;
-                MessageFingerprint = messageFingerprint;
-                FiredAt = firedAt;
-                RegisteredAt = DateTimeOffset.UtcNow;
-                Source = source;
-                OccurrenceCount = 1;
+        public Alert(
+    Guid? alertConfigId,
+    IncidentImpact impactAtFireTime,
+    string message,
+    string messageFingerprint,
+    DateTimeOffset firedAt,
+    AlertSource source)
+        {
+            Id = Guid.NewGuid();
+            AlertConfigId = alertConfigId;
+            ImpactAtFireTime = impactAtFireTime;
+            Message = message;
+            MessageFingerprint = messageFingerprint;
+            FiredAt = firedAt;
+            RegisteredAt = DateTimeOffset.UtcNow;
+            Source = source;
+            OccurrenceCount = 1;
 
-                AddDomainEvent(new AlertCreatedEvent(this));
-            }
+            AddDomainEvent(new AlertCreatedEvent(this));
+        }
 
         public Alert() { }
     }

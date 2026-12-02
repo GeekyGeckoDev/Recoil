@@ -12,5 +12,11 @@ namespace Application.IRepos
         Task UpdateIncidentAsync(Incident incident);
 
         Task<Incident> GetIncidentById(Guid id);
+
+        Task<List<Incident>> GetAllIncidentsAsync();
+
+        Task<Incident> GetIncidentFromAlertAsync(
+      Guid alertId,
+      CancellationToken cancellationToken);
     }
 }

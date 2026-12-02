@@ -1,6 +1,8 @@
 ﻿using Application.IRepos;
 using Application.IServices;
 using Domain.Entities;
+using Shared.DTOs.EmployeeDTOs;
+using Shared.Mappers;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -29,6 +31,11 @@ namespace Application.Services
         public async Task<User?> GetUserByEmailAsync (string email)
         {
             return await _userGetRepository.GetUserByEmailAsync(email);
+        }
+
+        public async Task<List<User>> GetAllUsersAsync()
+        {
+            return await _userGetRepository.GetAllUsersAsync();
         }
     }
 }

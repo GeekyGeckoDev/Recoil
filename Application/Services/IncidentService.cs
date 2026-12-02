@@ -1,0 +1,35 @@
+﻿using Application.IRepos;
+using Application.IServices;
+using Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Application.Services
+{
+    public class IncidentService : IIncidentService
+    {
+        private readonly IIncidentRepository _incidentRepository;
+
+        public IncidentService(IIncidentRepository incidentRepository)
+        {
+            _incidentRepository = incidentRepository;
+        }
+
+        public async Task<Incident> GetIncidentFromAlert (Guid alertId, CancellationToken cancellationToken)
+        {
+            return await _incidentRepository.GetIncidentFromAlertAsync(alertId, cancellationToken);
+        }
+
+        public async Task<List<Incident>> GetAllIncidentAsync ()
+        {
+            return await _incidentRepository.GetAllIncidentsAsync();
+        }
+
+        public async Task<Incident> GetIncidentByIdAsync (Guid incidentId)
+        {
+            return await _incidentRepository.GetIncidentById(incidentId);
+            
+        }
+    }
+}

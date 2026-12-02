@@ -1,6 +1,7 @@
 ﻿using Domain.Auditing;
 using Domain.Enums;
 using Domain.Events;
+using Domain.Events.Alerts;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -48,7 +49,11 @@ namespace Domain.Entities
 
         public Dictionary<string, string> CustomFields { get; set; } = new();
 
-      
+        public Incident()
+        {
+            Id = Guid.NewGuid();
+           
+        }
 
     }
 }

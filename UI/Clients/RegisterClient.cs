@@ -22,6 +22,11 @@ namespace UI.API.Clients
             return response;
         }
 
+        public async Task<List<UserInfoDto>> GetAllUsersAsync ()
+        {
+            return await _httpClient.GetFromJsonAsync<List<UserInfoDto>>("api/User/get-users")
+                ?? new List<UserInfoDto>();
+        }
 
     }
 }

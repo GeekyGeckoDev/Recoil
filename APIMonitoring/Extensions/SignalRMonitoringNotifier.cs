@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.SignalR;
 using Monitoring.Application.IServices;
 using Monitoring.Contracts.Events;
+using Monitoring.Domain.Entites;
 
 namespace Monitoring.Application.Services
 {
@@ -15,14 +16,9 @@ namespace Monitoring.Application.Services
         }
 
         public async Task NotifyAsync(
-    MonitoringEvent monitoringEvent,
+    MonitoringEventRecord monitoringEvent,
     CancellationToken cancellationToken)
         {
-            Console.WriteLine("=== SIGNALR NOTIFICATION START ===");
-            Console.WriteLine($"Event ID: {monitoringEvent.EventId}");
-            Console.WriteLine($"Event type: {monitoringEvent.GetType().Name}");
-            Console.WriteLine($"Target group: {MonitoringHub.DashboardGroup}");
-
             try
             {
                 await _hubContext.Clients
@@ -31,14 +27,14 @@ namespace Monitoring.Application.Services
                         "ReceiveMonitoringEvent",
                         monitoringEvent,
                         cancellationToken);
-
-                Console.WriteLine("=== SIGNALR SEND COMPLETED ===");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"=== SIGNALR SEND FAILED === {ex}");
+              
                 throw;
             }
         }
+
+     
     }
 }

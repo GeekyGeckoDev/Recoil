@@ -13,6 +13,8 @@ namespace Application.IRepos
 
         Task<User?> GetUserByIdAsync(Guid id);
 
+        Task<List<User>> GetAllUsersAsync();
+
 
     }
 }

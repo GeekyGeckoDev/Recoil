@@ -1,5 +1,5 @@
 ﻿
-using Monitoring.Domain.Entities.Monitoring;
+using Monitoring.Domain.Entites;
 
 namespace Monitoring.Application.Interfaces.Repositories
 {
@@ -8,5 +8,7 @@ namespace Monitoring.Application.Interfaces.Repositories
         Task AddRangeAsync(
             IEnumerable<MonitoringEventRecord> events,
             CancellationToken cancellationToken);
+
+        Task CreateMonitoringEventAsync(MonitoringEventRecord eventRecord);
     }
 }

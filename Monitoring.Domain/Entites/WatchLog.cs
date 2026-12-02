@@ -18,8 +18,6 @@ namespace Monitoring.Domain.Entites
         public string Host { get; set; }
         public string IpAddress { get; set; }
         public string TimeSpent { get; set; }
-
-        public HttpMethod? HttpMethod { get; set; }
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public DateTime Timestamp { get; set; }

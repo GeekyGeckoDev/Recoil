@@ -1,16 +1,40 @@
 
+using APIMonitoring.Extensions;
 using APIMonitoring.Hubs;
+using Application.IRepos;
+using Application.IServices;
+using Application.Services;
+using Microsoft.Extensions.DependencyInjection;
+using Infrastructure;
+using Infrastructure.Persistence;
+using Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Monitoring.API.Extensions;
+using Monitoring.Application.IRepos;
+using Monitoring.Contracts.APIS;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<RecoilDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
-
+builder.Services.AddDbContext<RecoilMonitoringDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("MonitoringConnection")));
+builder.Services.AddScoped<IAlertRepository, AlertRepository>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
+builder.Services.AddScoped<IMIUnitOfWork, MUnitOfWork>();
+builder.Services.AddScoped<MonitoringSeverityEvaluator>();
+builder.Services.AddHttpClient<IMonitoringRequestAlertHandler, MonitoringAlertApiClient>(client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["Services:AlertApi"]!);
+});
 
 builder.Services.AddMonitoringServices();
 

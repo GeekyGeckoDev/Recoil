@@ -1,0 +1,119 @@
+
+@using Monitoring.Contracts.Events
+@using Shared.DTOs
+@using Shared.DTOs.EmployeeDTOs
+@using UI.API.Clients
+@using UI.Clients
+@implements IDisposable
+@inject AlertHubClient _alertHubCLient
+@inject AssignmentClient _assignmentClient
+@inject RegisterClient _userClient
+@rendermode InteractiveServer
+
+@if (_showAlert && _currentAlert != null)
+{
+    <div class="alert-toast" role="alert">
+        <div class="alert-toast-header">
+            <strong>HTTP Alert Detected</strong>
+            <button class="alert-close" @onclick="DismissAlert">
+                &times;
+            </button>
+        </div>
+
+        <div class="alert-toast-body">
+            <div class="alert-status">
+                HTTP @_currentAlert.ResponseStatus
+            </div>
+
+            <div class="alert-details">
+                <span>@_currentAlert.Method</span>
+                <span>@_currentAlert.Path</span>
+            </div>
+
+            <small>
+                @DateTime.Now.ToString("HH:mm:ss")
+            </small>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="AknowledgeAssign">
+            Save
+        </button>
+        @foreach(var user in users)
+        {
+            <select class="form-select" @bind="assignment.EmployeeId">
+            <option value="">Select employee...</option>
+
+            @foreach (var employee in users)
+            {
+                <option value="@employee.Id">
+                    @employee.FirstName
+                </option>
+            }
+        </select>
+            
+        }
+ </div>
+
+
+
+
+}
+
+@code {
+    private bool _showAlert;
+    private HttpRequestMonitoringEvent? _currentAlert;
+    private Guid alertId;
+    private List<UserInfoDto> users = new();
+    private IncidentUpdateAssignmentDto assignment = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        _alertHubCLient.MonitoringAlertReceived += HandleAlert;
+        await _alertHubCLient.StartAsync();
+
+        users = await _userClient.GetAllUsersAsync();
+    }
+
+    private void HandleAlert(
+    HttpRequestMonitoringEvent monitoringEvent,
+    Guid alertId)
+    {
+        InvokeAsync(() =>
+        {
+            _currentAlert = monitoringEvent;
+            this.alertId = alertId;
+            _showAlert = true;
+            StateHasChanged();
+        });
+    }
+
+    private async Task AknowledgeAssign()
+    {
+        var dto = new IncidentUpdateAssignmentDto
+        {
+            EmployeeId = assignment.EmployeeId
+
+        };
+
+        await _assignmentClient.UpdateAssigmentAsync(dto, alertId);
+
+        DismissAlert();
+
+    }
+    
+
+      
+
+
+    private void DismissAlert()
+    {
+        _showAlert = false;
+    }
+
+    public void Dispose()
+    {
+        _alertHubCLient.MonitoringAlertReceived -= HandleAlert;
+    }
+}

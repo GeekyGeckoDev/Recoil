@@ -33,5 +33,11 @@ namespace Infrastructure.Repositories
         {
             return await _context.Users.FindAsync(id);
         }
+
+        //Can always expand method and put paramters on like roles.
+        public async Task<List<User>> GetAllUsersAsync ()
+        {
+            return await _context.Users.ToListAsync();
+        }
     }
 }

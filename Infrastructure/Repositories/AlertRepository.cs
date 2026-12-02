@@ -17,9 +17,10 @@ namespace Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task CreateAlertAsync(Alert alert)
+        public async Task<Guid> CreateAlertAsync(Alert alert)
         {
             await _context.Alerts.AddAsync(alert);
+            return alert.Id;
 
 
         }
@@ -34,6 +35,11 @@ namespace Infrastructure.Repositories
         {
             return await _context.Alerts.FindAsync(id);
 
+        }
+
+        public async Task<List<Alert>> GetAllAlertsAsync ()
+        {
+            return _context.Alerts.ToList();
         }
     }
 }

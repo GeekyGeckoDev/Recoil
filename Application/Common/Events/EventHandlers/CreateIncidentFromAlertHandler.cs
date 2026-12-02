@@ -1,4 +1,5 @@
 ﻿using Application.IRepos;
+using Application.IServices;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Events.Alerts;
@@ -12,10 +13,13 @@ namespace Application.Common.Events.EventHandlers
     {
 
         private readonly IIncidentRepository _incidentRepository;
+        private readonly IAssignmentManager _assignmentManager;
 
-        public CreateIncidentFromAlertHandler(IIncidentRepository incidentRepository)
+        public CreateIncidentFromAlertHandler(IIncidentRepository incidentRepository, IAssignmentManager assignmentManager)
         {
             _incidentRepository = incidentRepository;
+            _assignmentManager = assignmentManager;
+
         }
         public async Task HandleAsync(AlertCreatedEvent domainEvent, CancellationToken cancellation = default)
         {
@@ -36,6 +40,13 @@ namespace Application.Common.Events.EventHandlers
             alert.Incident = incident;
 
             await _incidentRepository.CreateIncidentAsync(incident);
+
+            var assignment = await _assignmentManager.HandleAssignmentCreationAsync(incident);
+
+            alert.Assignment = assignment;
+
+            incident.Assignments ??= new List<IncidentAssignment>();
+            incident.Assignments.Add(assignment);
         }
 
     }

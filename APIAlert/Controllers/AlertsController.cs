@@ -1,19 +1,33 @@
 ﻿using Application.IServices;
 using Microsoft.AspNetCore.Mvc;
+using Monitoring.Contracts.Events;
 using Shared.DTOs.Requests;
 
 namespace APIAlert.Controllers
 {
-    public class AlertsController(IAlertService alertService) : ControllerBase
+    [ApiController]
+    [Route("api/monitoring-alerts")]
+    public class MonitoringAlertsController : ControllerBase
     {
-        [HttpPost("create-alert")]
-        public async Task<IActionResult> CreateAlertAsync([FromBody] CreateAlertRequest request, CancellationToken cancellationToken)
+        private readonly IMonitoringAlertHandler _alertHandler;
+
+        public MonitoringAlertsController(
+            IMonitoringAlertHandler alertHandler)
         {
-            await alertService.CreateAlertAsync(request, cancellationToken);
-
-            return StatusCode(StatusCodes.Status201Created);
-
+            _alertHandler = alertHandler;
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateHttpAlert(
+            [FromBody] HttpRequestMonitoringEvent monitoringEvent,
+            CancellationToken cancellationToken)
+        {
+            await _alertHandler.CreateHttpAlertAsync(
+                monitoringEvent,
+                cancellationToken);
+
+            return Ok();
+        }
     }
+
 }
