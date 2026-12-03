@@ -26,8 +26,8 @@ namespace APIAlert.Extensions
             services.AddScoped<IAssignmentManager, AssignmentManager>();
             services.AddHttpContextAccessor();
             services.AddScoped<IIncidentRepository, IncidentRepository>();
-            services.AddScoped<IIncidentAssignmentService, IncidentAssignmentService>();
-            services.AddScoped<IInicidentAssignmentRepository, IncidentAssignmentRepository>();
+            services.AddScoped<IAssignmentService, AssignmentService>();
+            services.AddScoped<IAssignmentRepository, AssignmentRepository>();
             services.AddScoped<IAssignmentManager, AssignmentManager>();
             services.AddScoped<ISignalRMonitoringAlert, SignalRMonitoringAlert>();
             services.AddScoped<

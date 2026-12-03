@@ -31,6 +31,8 @@ namespace Domain.Entities
         public DateTimeOffset CreatedAt { get; set; }
         public DateTimeOffset? ModifiedAt { get; set; }
 
+        public Guid modifyingUserId { get; set; }
+
         public User(Guid id, string firstName, string lastName, string email,Role role)
         {
             Id = Guid.NewGuid();

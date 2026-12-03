@@ -1,0 +1,68 @@
+﻿@page "/myuserprofile"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Shared.DTOs.EmployeeDTOs
+@using UI.Authentication
+@using UI.Clients
+@inject AuthService _authService
+@inject AuthClient _authClient
+@rendermode InteractiveServer
+
+<AuthorizeView>
+
+    <Authorized>
+
+        <h3>My User Profile</h3>
+        @if (_isLoading)
+        {
+            <p>Loading user profile...</p>
+        }
+        else if (_user == null)
+        {
+            <p>User profile not found.</p>
+        }
+        else
+        {
+            <div class="user-profile">
+                <section>
+                    <h4>@_user.FirstName @_user.LastName</h4>
+                    <p>@_user.Email</p>
+                    <p><strong>Role:</strong> @_user.Role</p>
+                    <p><strong>Created:</strong> @_user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
+                    <p><strong>Modified:</strong> @_user.ModifiedAt.ToString("dd-MM-yyyy HH:mm")</p>
+                </section>
+            </div>
+        }
+    </Authorized>
+    <NotAuthorized>
+        <p>Please log in to access your user profile.</p>
+    </NotAuthorized>
+
+</AuthorizeView>
+
+@code {
+
+    private UserMeDto? _user;
+
+    private UserUpdateDto? editingUser;
+
+    private bool _isLoading;
+
+    private async Task LoadUserProfileAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            var user = await _authClient.MeAsync();
+            _user = user;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading user profile: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+}

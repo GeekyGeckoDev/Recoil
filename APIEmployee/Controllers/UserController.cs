@@ -3,6 +3,7 @@ using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.DTOs.EmployeeDTOs;
+using System.Security.Claims;
 
 namespace APIAuthentication.Controllers
 {
@@ -34,6 +35,19 @@ namespace APIAuthentication.Controllers
         public async Task<IActionResult> GetAllUsersAsync ()
         {
             var result = await _userManagerService.GetAllUsersAsync();
+
+            return Ok(result);
+        }
+
+        [HttpPatch("user/{userId}/role")]
+        public async Task<IActionResult> UpdateUserRoleAsync(Guid userId, [FromBody] UserRoleUpdateDto userRoleUpdateDto)
+        {
+            var modifyingUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _userManagerService.UpdateUserRoleAsync(modifyingUserId, userId, userRoleUpdateDto);
+
+            if (!result.IsAllowed)
+                return BadRequest(result.Message);
 
             return Ok(result);
         }

@@ -7,33 +7,38 @@ using System.Text;
 
 namespace Application.Services
 {
-    public class IncidentAssignmentService : IIncidentAssignmentService
+    public class AssignmentService : IAssignmentService
     {
-        private readonly IInicidentAssignmentRepository _assignmentRepository;
+        private readonly IAssignmentRepository _assignmentRepository;
 
-        public IncidentAssignmentService(IInicidentAssignmentRepository assignmentRepository)
+        public AssignmentService(IAssignmentRepository assignmentRepository)
         {
             _assignmentRepository = assignmentRepository;
         }
 
         public async Task CreateIncidentAssignmentAsync (IncidentAssignment assignment)
         {
-            await _assignmentRepository.CreateIncidentAssignmentAsync(assignment);
+            await _assignmentRepository.CreateAssignmentAsync(assignment);
         }
 
         public async Task UpdateIncidentAssignmentAsync (IncidentAssignment assignment)
         {
-            await _assignmentRepository.UpdateIncidentAssignmentAsync(assignment);
+            await _assignmentRepository.UpdateAssignmentAsync(assignment);
         }
 
         public async Task<IncidentAssignment> GetAssignmentFromIncidentAsync (Guid incidentId)
         {
-            return await _assignmentRepository.GetAssignmentFromIncidentAsync(incidentId);
+            return await _assignmentRepository.GetAssignmentByIncidentAsync(incidentId);
         }
 
         public async Task<List<IncidentAssignment>> GetAllAssignmentsAsync ()
         {
             return await _assignmentRepository.GetAllAssignmentsAsync();
+        }
+
+        public async Task<List<IncidentAssignment>> GetAssignmentsByUserId(Guid userId)
+        {
+            return await _assignmentRepository.GetAssignmentsByUserId(userId);
         }
     }
 }

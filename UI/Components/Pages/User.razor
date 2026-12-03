@@ -1,0 +1,153 @@
+﻿@page "/user"
+@page "/user/{UserId:guid}"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Shared.DTOs
+@using UI.Clients
+@rendermode InteractiveServer
+@inject UserClient _userClient
+@inject AssignmentClient _assignmentClient
+
+<AuthorizeView Roles="Admin,User">
+    <Authorized>
+<h3>User Overview</h3>
+
+@if (_isLoading)
+{
+    <p>Loading user...</p>
+}
+else if (_user == null)
+{
+    <p>User not found.</p>
+}
+else
+{
+    <div class="user-overview">
+
+        <section>
+            <h4>@_user.FirstName @_user.LastName</h4>
+            <p>@_user.Email</p>
+
+            <p><strong>Role:</strong> @_user.Role</p>
+            @if (_user.Role == Role.Admin)
+            {
+                        bool isEditing = editingUserRole?.UserId == _user.Id && editingUserRole.Role == _user.Role;
+                        
+
+                        @if (isEditing)
+                        {
+                            <select @bind="editingUserRole.Role">
+                                <option value="@Role.User">User</option>
+                                @foreach (var role in Enum.GetValues(typeof(Role)).Cast<Role>())
+                                {
+                                    <option value="@role">@role</option>
+                                }
+
+                            <button class="btn btn-success" @onclick="UpdateUserRoleAsync">Save</button>
+
+                        }
+
+                        else
+                        {
+
+                        <button class="btn btn-primary" @onclick="EditRole">Edit Role</button>
+                            
+                        }
+
+            }  
+            <p><strong>Created:</strong> @_user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
+            <p><strong>Modified:</strong> @_user.ModifiedAt.ToString("dd-MM-yyyy HH:mm")</p>
+        </section>
+
+        <hr />
+
+        <section>
+            <h4>Incident Assignments</h4>
+            @if (_assignments.Count == 0)
+            {
+                <p>No assignments found for this user.</p>
+            }
+            else
+            {
+                <ul>
+                    @foreach (var assignment in _assignments)
+                    {
+                        <li>
+                            <strong>Incident:</strong> @assignment.IncidentTitle<br />
+                            <strong>Assigned By:</strong> @assignment.AssignedBy<br />
+                            <strong>Assigned At:</strong> @assignment.AssignedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")
+                        </li>
+                    }
+                </ul>
+            }
+
+        </section>
+
+
+    </div>
+}
+    </Authorized>
+
+    
+    <NotAuthorized>
+        <p>Please log in to access this incident</p>
+    </NotAuthorized>
+
+</AuthorizeView>
+
+@code {
+
+    [Parameter]
+    public Guid? UserId { get; set; }
+
+    private UserInfoDto? _user;
+
+    private List<IncidentAssignmentDto> _assignments = new();
+    private bool _isLoading = true;
+
+    private UpdateUserRoleDto? editingUserRole; 
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _user = null;
+
+        if (UserId.HasValue)
+        {
+            _user = await _userClient.GetUserInfoByIdAsync(
+                UserId.Value);
+
+            if (_user !== null)
+            {
+             _assignments = await _assignmentClient.GetAssignmentsByUserIdAsync(UserId.Value);   
+            }
+        }
+
+        _isLoading = false;
+    }
+
+    private static string FormatDate(DateTime? date)
+    {
+        return date.HasValue
+            ? date.Value.ToString("dd-MM-yyyy HH:mm")
+            : "Not yet";
+    }
+
+    private static string FormatDate(DateTimeOffset? date)
+    {
+        return date.HasValue
+            ? date.Value.ToLocalTime().ToString("dd-MM-yyyy HH:mm")
+            : "Not yet";
+    }
+
+    private async Task UpdateUserRoleAsync()
+    {
+        if (_user != null)
+        {
+           
+
+            await _userClient.UpdateUserRoleAsync(_updateUserRoleDto);
+        }
+    }
+
+    
+}

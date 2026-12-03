@@ -9,7 +9,7 @@ namespace Application.IServices
     {
         Task<Incident> GetIncidentFromAlert(Guid alertId, CancellationToken cancellationToken);
 
-        Task<List<Incident>> GetAllIncidentAsync();
+        Task<List<Incident>> GetAllIncidentsAsync();
 
         Task<Incident> GetIncidentByIdAsync(Guid incidentId);
     }

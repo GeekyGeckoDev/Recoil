@@ -8,22 +8,22 @@ using System.Text;
 
 namespace Infrastructure.Repositories
 {
-    public class IncidentAssignmentRepository : IInicidentAssignmentRepository
+    public class AssignmentRepository : IAssignmentRepository
     {
         private readonly RecoilDbContext _context;
 
-        public IncidentAssignmentRepository (RecoilDbContext context)
+        public AssignmentRepository (RecoilDbContext context)
         {
             _context = context;
         }
 
-        public async Task CreateIncidentAssignmentAsync (IncidentAssignment assignment)
+        public async Task CreateAssignmentAsync (IncidentAssignment assignment)
         {
             await _context.IncidentAssignments.AddAsync(assignment);
 
         }
 
-        public async Task UpdateIncidentAssignmentAsync (IncidentAssignment assignment)
+        public async Task UpdateAssignmentAsync (IncidentAssignment assignment)
         {
             _context.IncidentAssignments.Update(assignment);
 
@@ -34,13 +34,21 @@ namespace Infrastructure.Repositories
             return _context.IncidentAssignments.ToList();
         }
 
-        public async Task<IncidentAssignment?> GetAssignmentFromIncidentAsync(Guid incidentId)
+        public async Task<IncidentAssignment?> GetAssignmentByIncidentAsync(Guid incidentId)
         {
             return await _context.Incidents
                 .Where(i => i.Id == incidentId)
                 .SelectMany(i => i.Assignments)
                 .FirstOrDefaultAsync();
         }
+
+        public async Task<List<IncidentAssignment>> GetAssignmentsByUserId (Guid userId)
+        {
+            return await _context.IncidentAssignments
+                .Where(a => a.AssignedUserId == userId)
+                .Include(a => a.Incident)
+                .ToListAsync();
+        })
 
     }
 }

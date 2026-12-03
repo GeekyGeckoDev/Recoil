@@ -12,7 +12,7 @@ namespace UI.Clients
         }
 
         public async Task<HttpResponseMessage> UpdateAssigmentAsync(
-       IncidentUpdateAssignmentDto dto,
+       AssignmentUpdateDto dto,
        Guid alertId)
         {
             var response = await _httpCLient.PatchAsJsonAsync(
@@ -25,6 +25,17 @@ namespace UI.Clients
             Console.WriteLine($"Response: {content}");
 
             return response;
+        }
+
+        public async Task<List<IncidentAssignmentDto>> GetAssignmentsByUserIdAsync(Guid userId)
+        {
+            var response = await _httpCLient.GetAsync($"api/incident-assignment/assignments/{userId}");
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception($"Failed to get assignments for user. Status code: {response.StatusCode}");
+            }
+            var assignments = await response.Content.ReadFromJsonAsync<List<IncidentAssignmentDto>>();
+            return assignments ?? new List<IncidentAssignmentDto>();
         }
     }
 }

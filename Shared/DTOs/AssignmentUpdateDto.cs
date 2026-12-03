@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Shared.DTOs
 {
-    public class IncidentUpdateAssignmentDto
+    public class AssignmentUpdateDto
     {
         public Guid alertId { get; set; }
         public Guid EmployeeId { get; set; }

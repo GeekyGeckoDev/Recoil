@@ -1,0 +1,84 @@
+﻿@page "/useroverview"
+@using Shared.DTOs.EmployeeDTOs
+@using UI.API.Clients
+@inject RegisterClient _registerClient
+@using Microsoft.AspNetCore.Components.Authorization
+@rendermode InteractiveServer
+
+<AuthorizeView>
+    <Authorized>
+
+
+
+        @if (_isLoading)
+        {
+            <p>Loading incidents...</p>
+        }
+        else if (Users.Count == 0)
+        {
+            <p>No users found.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var user in Users)
+                    {
+                        <tr>
+                            <td>@user.Id</td>
+                            <td>@user.FirstName</td>
+                            <td>@user.LastName</td>
+                            <td>@user.Email</td>
+                            <td>@user.Role</td>
+
+                            <td>
+                                <a href="@($"/user/{user.Id}")">
+                                    View user
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </Authorized>
+
+    <NotAuthorized>
+        <p>Please log in to access users.</p>
+    </NotAuthorized>
+
+</AuthorizeView>
+
+
+
+
+@code {
+
+    private List<UserInfoDto> Users = new();
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Users = await _registerClient.GetAllUsersAsync();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+
+}
+

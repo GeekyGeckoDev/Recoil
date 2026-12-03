@@ -21,7 +21,7 @@ namespace Application.Services
             return await _incidentRepository.GetIncidentFromAlertAsync(alertId, cancellationToken);
         }
 
-        public async Task<List<Incident>> GetAllIncidentAsync ()
+        public async Task<List<Incident>> GetAllIncidentsAsync ()
         {
             return await _incidentRepository.GetAllIncidentsAsync();
         }

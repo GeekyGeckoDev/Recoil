@@ -29,7 +29,7 @@ namespace Application.Services
         {
             var user = await _userGetService.GetUserByIdAsync(userId);
 
-            var allIncidents = await _incidentService.GetAllIncidentAsync();
+            var allIncidents = await _incidentService.GetAllIncidentsAsync();
 
             switch (user.Role)
             {
@@ -50,7 +50,7 @@ namespace Application.Services
 
         public async Task<List<IncidentTableviewDto>> GetIncidentsFromUserIdAsync(Guid userId)
         {
-            var allIncidents = await _incidentService.GetAllIncidentAsync();
+            var allIncidents = await _incidentService.GetAllIncidentsAsync();
 
             foreach (var item in allIncidents)
             {

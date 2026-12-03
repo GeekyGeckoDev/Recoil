@@ -2,6 +2,7 @@
 using Application.IServices;
 using Domain.Entities;
 using Shared.DTOs;
+using Shared.Mappers;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,20 +11,23 @@ namespace Application.Services
 {
     public class AssignmentManager : IAssignmentManager
     {
-        private readonly IIncidentAssignmentService _assignmentService;
+        private readonly IAssignmentService _assignmentService;
 
         private readonly IIncidentService _incidentService;
 
         private readonly IAlertManager _alertManager;
 
+        private readonly IUserGetService _userGetService;
+
         private readonly IUnitOfWork _unitOfWork;
 
 
-        public AssignmentManager(IIncidentAssignmentService assignmentService, IIncidentService incidentService,IAlertManager alertManager, IUnitOfWork unitOfWork)
+        public AssignmentManager(IAssignmentService assignmentService, IIncidentService incidentService,IAlertManager alertManager,IUserGetService userGetService, IUnitOfWork unitOfWork)
         {
             _assignmentService = assignmentService;
             _incidentService = incidentService;
             _alertManager = alertManager;
+            _userGetService = userGetService;
             _unitOfWork = unitOfWork;
         }
 
@@ -41,7 +45,7 @@ namespace Application.Services
             return assignment;
         }
 
-        public async Task UpdateIncidentAssignmentAsync(IncidentUpdateAssignmentDto dto, Guid userId, Guid alertId, CancellationToken cancellationToken)
+        public async Task UpdateIncidentAssignmentAsync(AssignmentUpdateDto dto, Guid userId, Guid alertId, CancellationToken cancellationToken)
         {
             await _unitOfWork.ExecuteAsync(async () =>
             {
@@ -68,6 +72,29 @@ namespace Application.Services
             }, cancellationToken);
 
 
+        }
+
+        public async Task<List<IncidentAssignmentDto>> GetIncidentAssignmentByUserId (Guid requestingUser, Guid userId)
+        {
+            var requestingUser = await _userGetService.GetUserByIdAsync(requestingUser);
+             if(requestingUser.Role != Role.Administrator && requestingUserRole.Id != userId)
+                throw new UnauthorizedAccessException("You do not have permission to view this user's assignments.");
+
+             if(requestingUser == null || userId == null)
+                throw new ArgumentException("Invalid user ID.");
+
+            var assignments = await _assignmentService.GetAssignmentsByUserId(userId);
+            var assignmentDtos = new List<IncidentAssignmentDto>();
+            foreach (var assignment in assignments)
+            {
+
+                var assignmentDto = IncidentAssignmentMapper.ToDto(assignment);
+                var assigningUser = await _userGetService.GetUserByIdAsync(assignment.AssignedBy);
+                assignmentDto.AssignedBy = assigningUser.Name + " " + assigningUser.LastName;
+                assignmentDtos.Add(assignmentDto);
+            }
+
+            return assignmentDtos;
         }
     }
 }

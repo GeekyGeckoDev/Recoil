@@ -21,7 +21,7 @@ namespace APIIncident.Controllers
         [Authorize]
         [HttpPatch("update-assignment")]
         public async Task<IActionResult> UpdateAssignment(
-     [FromBody] IncidentUpdateAssignmentDto dto,
+     [FromBody] AssignmentUpdateDto dto,
      [FromQuery] Guid alertId, CancellationToken cancellationToken)
         {
             var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
@@ -29,6 +29,15 @@ namespace APIIncident.Controllers
             await _assignmentManager.UpdateIncidentAssignmentAsync(dto, userId,alertId, cancellationToken);
 
             return Ok();
+        }
+
+        [Authorize]
+        [HttpGet("assignments/{userId}")]
+        public async Task<IActionResult> GetAssignmentsByUserId(Guid userId)
+        {
+            var requestingUser = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var assignments = await _assignmentManager.GetIncidentAssignmentByUserId(requestingUser, userId);
+            return Ok(assignments);
         }
 
     }

@@ -10,7 +10,9 @@ namespace Application.IServices
     {
         Task<IncidentAssignment> HandleAssignmentCreationAsync(Incident incident);
 
-        Task UpdateIncidentAssignmentAsync(IncidentUpdateAssignmentDto dto, Guid userId, Guid alertId, CancellationToken cancellationToken);
+        Task UpdateIncidentAssignmentAsync(AssignmentUpdateDto dto, Guid userId, Guid alertId, CancellationToken cancellationToken);
+
+        Task<List<IncidentAssignmentDto>> GetIncidentAssignmentByUserId(Guid userId);
 
 
     }

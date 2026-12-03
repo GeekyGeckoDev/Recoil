@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Application.IServices
 {
-    public interface IIncidentAssignmentService
+    public interface IAssignmentService
     {
         Task CreateIncidentAssignmentAsync(IncidentAssignment assignment);
 

@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="Agent/Agent.csproj" Id="c4c9822c-ab93-43a4-86d3-663c5ddd0678" />
   <Project Path="APIAlert/APIAlert.csproj" />
   <Project Path="APIEmployee/APIUser.csproj" Id="1ed850c8-1a2e-449c-8c9c-91c713504833" />
   <Project Path="APIIncident/APIIncident.csproj" />
