@@ -9,6 +9,7 @@ using Domain.Events.Alerts;
 using Infrastructure;
 using Infrastructure.Events;
 using Infrastructure.Persistence;
+using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +36,8 @@ builder.Services.AddScoped<
     CreateIncidentFromAlertHandler>();
 builder.Services.AddScoped<IAssignmentManager, AssignmentManager>();
 builder.Services.AddScoped<IAlertManager, AlertManager>();
+builder.Services.AddScoped<IUserGetRepository, UserGetRepository>();
+builder.Services.AddScoped<IUserGetService, UserGetService>();
 
 builder.Services.AddScoped<IAlertService, AlertService>();
 

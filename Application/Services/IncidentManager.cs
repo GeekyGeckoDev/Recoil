@@ -1,4 +1,5 @@
 ﻿using Application.IServices;
+using Domain.Enums;
 using Shared.DTOs;
 using Shared.Mappers;
 using System;
@@ -31,20 +32,32 @@ namespace Application.Services
 
             var allIncidents = await _incidentService.GetAllIncidentsAsync();
 
+            var incidents = new List<IncidentTableviewDto>();
+
             switch (user.Role)
             {
-                case ("IncidentResponder"):
-                    var incidents = allIncidents = allIncidents
+                case Role.IncidentResponder:
+                    incidents = allIncidents
                               .Where(item => item.Assignments
                                 .Any(assignment => assignment.EmployeeId == userId))
                             .Select(IncidentMapper.ToTableViewDto)
                             .ToList();
                     break;
 
-                case("SecurityAnalyst" || "Administrator")
-                    var incidents = allIncidents = allIncidents
-                        break;
+                case Role.SecurityAnalyst:
+                    incidents = allIncidents
+                            .Select(IncidentMapper.ToTableViewDto)
+                            .ToList();
+                    break;
+                case Role.Administrator:
+                    incidents = allIncidents
+                            .Select(IncidentMapper.ToTableViewDto)
+                            .ToList();
+                    break;
+
             }
+
+            return incidents;
 
         }
 

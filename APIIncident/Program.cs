@@ -50,6 +50,8 @@ builder.Services.AddScoped<IAlertManager, AlertManager>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IAlertRepository, AlertRepository>();
 builder.Services.AddScoped<IIncidentManager, IncidentManager>();
+builder.Services.AddScoped<IUserGetRepository, UserGetRepository>();
+builder.Services.AddScoped<IUserGetService, UserGetService>();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<

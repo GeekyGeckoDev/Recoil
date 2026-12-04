@@ -39,6 +39,14 @@ namespace APIAuthentication.Controllers
             return Ok(result);
         }
 
+        [HttpGet("user/me")]
+        public async Task<IActionResult> GetCurrentUserAsync()
+        {
+            var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var result = await _userManagerService.GetUserByIdAsync(userId);
+            return Ok(result);
+        }
+
         [HttpPatch("user/{userId}/role")]
         public async Task<IActionResult> UpdateUserRoleAsync(Guid userId, [FromBody] UserRoleUpdateDto userRoleUpdateDto)
         {
@@ -51,6 +59,20 @@ namespace APIAuthentication.Controllers
 
             return Ok(result);
         }
+
+        [HttpPatch("user/{userId}")]
+        public async Task<IActionResult> UpdateUserAsync(Guid userId, [FromBody] UserUpdateDto userUpdateDto)
+        {
+            var modifyingUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _userManagerService.UpdateUserAsync(userUpdateDto, modifyingUserId);
+
+            if (!result.IsAllowed)
+                return BadRequest(result.Message);
+
+            return Ok(result);
+        }
+
     }
 }
 

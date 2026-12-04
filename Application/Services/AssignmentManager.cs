@@ -1,6 +1,7 @@
 ﻿using Application.IRepos;
 using Application.IServices;
 using Domain.Entities;
+using Domain.Enums;
 using Shared.DTOs;
 using Shared.Mappers;
 using System;
@@ -74,10 +75,10 @@ namespace Application.Services
 
         }
 
-        public async Task<List<IncidentAssignmentDto>> GetIncidentAssignmentByUserId (Guid requestingUser, Guid userId)
+        public async Task<List<IncidentAssignmentDto>> GetIncidentAssignmentsByUserId (Guid requestingUserId, Guid userId)
         {
-            var requestingUser = await _userGetService.GetUserByIdAsync(requestingUser);
-             if(requestingUser.Role != Role.Administrator && requestingUserRole.Id != userId)
+            var requestingUser = await _userGetService.GetUserByIdAsync(requestingUserId);
+             if(requestingUser.Role != Role.Administrator && requestingUserId != userId)
                 throw new UnauthorizedAccessException("You do not have permission to view this user's assignments.");
 
              if(requestingUser == null || userId == null)
@@ -85,12 +86,13 @@ namespace Application.Services
 
             var assignments = await _assignmentService.GetAssignmentsByUserId(userId);
             var assignmentDtos = new List<IncidentAssignmentDto>();
+
             foreach (var assignment in assignments)
             {
-
-                var assignmentDto = IncidentAssignmentMapper.ToDto(assignment);
+                var incident = await _incidentService.GetIncidentByIdAsync(assignment.IncidentId);
+                var assignmentDto = IncidentAssignmentMapper.ToDto(assignment, incident);
                 var assigningUser = await _userGetService.GetUserByIdAsync(assignment.AssignedBy);
-                assignmentDto.AssignedBy = assigningUser.Name + " " + assigningUser.LastName;
+                assignmentDto.AssignedBy = assigningUser.FirstName + " " + assigningUser.LastName;
                 assignmentDtos.Add(assignmentDto);
             }
 

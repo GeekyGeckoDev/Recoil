@@ -33,10 +33,10 @@ namespace APIIncident.Controllers
 
         [Authorize]
         [HttpGet("assignments/{userId}")]
-        public async Task<IActionResult> GetAssignmentsByUserId(Guid userId)
+        public async Task<IActionResult> GetAssignmentsByUserIdAsync(Guid userId)
         {
             var requestingUser = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            var assignments = await _assignmentManager.GetIncidentAssignmentByUserId(requestingUser, userId);
+            var assignments = await _assignmentManager.GetIncidentAssignmentsByUserId(requestingUser, userId);
             return Ok(assignments);
         }
 

@@ -53,5 +53,17 @@ namespace Shared.Mappers
                 Role = user.Role
             };
         }
+
+        public static void UpdateUserFromDto(User user, UserUpdateDto userUpdateDto)
+        {
+            user.FirstName = userUpdateDto.FirstName;
+            user.LastName = userUpdateDto.LastName;
+            user.Email = userUpdateDto.Email;
+        }
+
+        public static void UpdateUserRoleFromDto(User user, UserRoleUpdateDto userRoleUpdateDto)
+        {
+            user.Role = userRoleUpdateDto.Role;
+        }
     }
 }

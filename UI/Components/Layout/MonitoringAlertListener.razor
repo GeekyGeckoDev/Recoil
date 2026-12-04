@@ -65,7 +65,7 @@
     private HttpRequestMonitoringEvent? _currentAlert;
     private Guid alertId;
     private List<UserInfoDto> users = new();
-    private IncidentUpdateAssignmentDto assignment = new();
+    private AssignmentUpdateDto assignment = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -91,7 +91,7 @@
 
     private async Task AknowledgeAssign()
     {
-        var dto = new IncidentUpdateAssignmentDto
+        var dto = new AssignmentUpdateDto
         {
             EmployeeId = assignment.EmployeeId
 

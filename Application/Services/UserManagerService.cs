@@ -115,10 +115,10 @@ namespace Application.Services
             var modifyingUser = await _userGetService.GetUserByIdAsync(modifyingUserId);
 
             if(modifyingUser == null)
-                return RuleResult.Fail("Modifying user not found");)
+                return RuleResult.Fail("Modifying user not found");
 
-            else if (modifyingUser.Role != Domain.Enums.Role.Admin)
-                return RuleResult.Fail("Only Admin users can modify user roles");)
+            else if (modifyingUser.Role != Domain.Enums.Role.Administrator)
+                return RuleResult.Fail("Only Admin users can modify user roles");
 
             else
             {
@@ -141,6 +141,34 @@ namespace Application.Services
             }
 
         
+        }
+
+        public async Task<RuleResult> UpdateUserAsync (UserUpdateDto userUpdateDto, Guid modifyingUserId)
+        {
+            var modifyingUser = await _userGetService.GetUserByIdAsync(modifyingUserId);
+            if (modifyingUser == null)
+                return RuleResult.Fail("Modifying user not found");
+            else if (modifyingUser.Role != Domain.Enums.Role.Administrator && modifyingUser.Id != userUpdateDto.Id)
+                return RuleResult.Fail("You do not have permission to update this user's information");
+            else
+            {
+                try
+                {
+                    await _unitOfWork.ExecuteAsync(async () =>
+                    {
+                        var user = await _userGetService.GetUserByIdAsync(userUpdateDto.Id);
+                        if (user == null)
+                            throw new Exception("User not found");
+                        UserMapper.UpdateUserFromDto(user, userUpdateDto);
+                        await _userCrudService.UpdateUserAsync(user);
+                    });
+                    return RuleResult.Success();
+                }
+                catch (Exception ex)
+                {
+                    return RuleResult.Fail($"User update failed: {ex.Message}");
+                }
+            }
         }
     }
 }

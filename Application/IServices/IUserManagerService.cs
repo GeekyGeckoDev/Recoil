@@ -11,5 +11,11 @@ namespace Application.IServices
         Task<RuleResult> RegisterUserAsync(UserRegistrationDto userRegistrationDto);
 
         Task<List<UserInfoDto>> GetAllUsersAsync();
+
+        Task<UserInfoDto> GetUserByIdAsync(Guid userId);
+
+        Task<RuleResult> UpdateUserRoleAsync(Guid modifyingUserId, Guid userId, UserRoleUpdateDto userRoleUpdateDto);
+
+        Task<RuleResult> UpdateUserAsync(UserUpdateDto userUpdateDto, Guid modifyingUserId);
     }
 }

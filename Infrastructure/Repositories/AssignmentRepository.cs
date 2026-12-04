@@ -45,10 +45,9 @@ namespace Infrastructure.Repositories
         public async Task<List<IncidentAssignment>> GetAssignmentsByUserId (Guid userId)
         {
             return await _context.IncidentAssignments
-                .Where(a => a.AssignedUserId == userId)
-                .Include(a => a.Incident)
+                .Where(a => a.AssignedBy == userId)
                 .ToListAsync();
-        })
+        }
 
     }
 }

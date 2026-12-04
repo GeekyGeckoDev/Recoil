@@ -12,5 +12,7 @@ namespace Application.IServices
         Task UpdateIncidentAssignmentAsync(IncidentAssignment assignment);
 
         Task<IncidentAssignment> GetAssignmentFromIncidentAsync(Guid incidentId);
+
+        Task<List<IncidentAssignment>> GetAssignmentsByUserId(Guid userId);
     }
 }

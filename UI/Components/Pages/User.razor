@@ -1,7 +1,9 @@
 ﻿@page "/user"
 @page "/user/{UserId:guid}"
+@using Domain.Enums
 @using Microsoft.AspNetCore.Components.Authorization
 @using Shared.DTOs
+@using Shared.DTOs.EmployeeDTOs
 @using UI.Clients
 @rendermode InteractiveServer
 @inject UserClient _userClient
@@ -28,7 +30,7 @@ else
             <p>@_user.Email</p>
 
             <p><strong>Role:</strong> @_user.Role</p>
-            @if (_user.Role == Role.Admin)
+            @if (_user.Role == Role.Administrator)
             {
                         bool isEditing = editingUserRole?.UserId == _user.Id && editingUserRole.Role == _user.Role;
                         
@@ -36,11 +38,12 @@ else
                         @if (isEditing)
                         {
                             <select @bind="editingUserRole.Role">
-                                <option value="@Role.User">User</option>
+                                <option value="@_user.Role"></option>
                                 @foreach (var role in Enum.GetValues(typeof(Role)).Cast<Role>())
                                 {
                                     <option value="@role">@role</option>
                                 }
+                            </select>
 
                             <button class="btn btn-success" @onclick="UpdateUserRoleAsync">Save</button>
 
@@ -55,13 +58,15 @@ else
 
             }  
             <p><strong>Created:</strong> @_user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
-            <p><strong>Modified:</strong> @_user.ModifiedAt.ToString("dd-MM-yyyy HH:mm")</p>
+            <p><strong>Modified:</strong> @_user.ModifiedAt?.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
         </section>
 
         <hr />
 
         <section>
             <h4>Incident Assignments</h4>
+
+
             @if (_assignments.Count == 0)
             {
                 <p>No assignments found for this user.</p>
@@ -104,7 +109,7 @@ else
     private List<IncidentAssignmentDto> _assignments = new();
     private bool _isLoading = true;
 
-    private UpdateUserRoleDto? editingUserRole; 
+    private UserRoleUpdateDto? editingUserRole; 
 
     protected override async Task OnParametersSetAsync()
     {
@@ -113,10 +118,9 @@ else
 
         if (UserId.HasValue)
         {
-            _user = await _userClient.GetUserInfoByIdAsync(
-                UserId.Value);
+            _user = await _userClient.GetCurrentUserAsync();
 
-            if (_user !== null)
+            if (_user != null)
             {
              _assignments = await _assignmentClient.GetAssignmentsByUserIdAsync(UserId.Value);   
             }
@@ -145,7 +149,19 @@ else
         {
            
 
-            await _userClient.UpdateUserRoleAsync(_updateUserRoleDto);
+            await _userClient.UpdateUserRoleAsync(editingUserRole);
+        }
+    }
+
+    private void EditRole()
+    {
+        if (_user != null)
+        {
+            editingUserRole = new UserRoleUpdateDto
+            {
+                UserId = _user.Id,
+                Role = _user.Role
+            };
         }
     }
 

@@ -12,7 +12,7 @@ namespace Application.IServices
 
         Task UpdateIncidentAssignmentAsync(AssignmentUpdateDto dto, Guid userId, Guid alertId, CancellationToken cancellationToken);
 
-        Task<List<IncidentAssignmentDto>> GetIncidentAssignmentByUserId(Guid userId);
+        Task<List<IncidentAssignmentDto>> GetIncidentAssignmentsByUserId(Guid requestingUser, Guid userId);
 
 
     }
