@@ -10,5 +10,7 @@ namespace Application.IServices
         Task<List<IncidentTableviewDto>> GetIncidentsFromUserIdAsync(Guid userId);
 
         Task<IncidentInfoDto> GetIncidentByIdAsync(Guid incidentId);
+
+        Task<List<IncidentTableviewDto>> GetIncidentsRoleBaseAsync(Guid userId);
     }
 }

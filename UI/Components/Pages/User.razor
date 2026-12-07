@@ -4,12 +4,14 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Shared.DTOs
 @using Shared.DTOs.EmployeeDTOs
+@using UI.Authentication
 @using UI.Clients
 @rendermode InteractiveServer
 @inject UserClient _userClient
+@inject AuthService AuthService
 @inject AssignmentClient _assignmentClient
 
-<AuthorizeView Roles="Admin,User">
+<AuthorizeView>
     <Authorized>
 <h3>User Overview</h3>
 
@@ -30,33 +32,43 @@ else
             <p>@_user.Email</p>
 
             <p><strong>Role:</strong> @_user.Role</p>
-            @if (_user.Role == Role.Administrator)
-            {
-                        bool isEditing = editingUserRole?.UserId == _user.Id && editingUserRole.Role == _user.Role;
-                        
+
+                    @if (viewingUserRole == Role.Administrator)
+                    {
+                        bool isEditing = editingUserRole?.UserId == _user.Id;
+
+                        @if (roleUpdateStatus != null)
+                        {
+                            <div class="alert @(roleUpdateSuccess ? "alert-success" : "alert-danger")">
+                                @roleUpdateStatus
+                            </div>
+                        }
 
                         @if (isEditing)
                         {
                             <select @bind="editingUserRole.Role">
-                                <option value="@_user.Role"></option>
                                 @foreach (var role in Enum.GetValues(typeof(Role)).Cast<Role>())
                                 {
                                     <option value="@role">@role</option>
                                 }
                             </select>
 
-                            <button class="btn btn-success" @onclick="UpdateUserRoleAsync">Save</button>
+                         
 
+                            <button class="btn btn-success" @onclick="UpdateUserRoleAsync">
+                                Save
+                            </button>
                         }
-
                         else
                         {
-
-                        <button class="btn btn-primary" @onclick="EditRole">Edit Role</button>
-                            
+                            <button class="btn btn-primary" @onclick="EditRole">
+                                Edit Role
+                            </button>
                         }
 
-            }  
+
+                    }
+
             <p><strong>Created:</strong> @_user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
             <p><strong>Modified:</strong> @_user.ModifiedAt?.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
         </section>
@@ -104,6 +116,8 @@ else
     [Parameter]
     public Guid? UserId { get; set; }
 
+    public Role viewingUserRole { get; set; }
+
     private UserInfoDto? _user;
 
     private List<IncidentAssignmentDto> _assignments = new();
@@ -111,18 +125,24 @@ else
 
     private UserRoleUpdateDto? editingUserRole; 
 
+    private bool roleUpdateSuccess;
+
+    private string? roleUpdateStatus;
+
     protected override async Task OnParametersSetAsync()
     {
         _isLoading = true;
         _user = null;
 
+        viewingUserRole = AuthService.Role;
+
         if (UserId.HasValue)
         {
-            _user = await _userClient.GetCurrentUserAsync();
+            _user = await _userClient.GetUserInfoByIdAsync(UserId.Value);
 
             if (_user != null)
             {
-             _assignments = await _assignmentClient.GetAssignmentsByUserIdAsync(UserId.Value);   
+                _assignments = await _assignmentClient.GetAssignmentsByUserIdAsync(UserId.Value);   
             }
         }
 
@@ -145,11 +165,21 @@ else
 
     private async Task UpdateUserRoleAsync()
     {
-        if (_user != null)
-        {
-           
+        roleUpdateStatus = null;
+        roleUpdateSuccess = false;
 
-            await _userClient.UpdateUserRoleAsync(editingUserRole);
+        var response = await _userClient.UpdateUserRoleAsync(editingUserRole);
+
+        if (response.IsSuccessStatusCode)
+        {
+            _user = await _userClient.GetUserInfoByIdAsync(UserId.Value);
+            roleUpdateStatus = "Role updated successfully.";
+            roleUpdateSuccess = true;
+            editingUserRole = null;
+        }
+        else
+        {
+            roleUpdateStatus = await response.Content.ReadAsStringAsync();
         }
     }
 

@@ -19,7 +19,7 @@ namespace Shared.DTOs
         public IncidentStatus Status { get; set; }
 
         public string Source { get; set; }
-        public DateTime ModifiedAt { get; set; }
+        public DateTime? ModifiedAt { get; set; }
         public List<AssignmentInfoDto> Assignments { get; set; }
 
         public DateTime? DetectedAt { get; set; }

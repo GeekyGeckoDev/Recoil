@@ -1,4 +1,7 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@using UI.Authentication
+@inject AuthService _authService
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">UI</a>
     </div>
@@ -9,16 +12,60 @@
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
+
+            <h1>Profile</h1>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/profile">
+                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Monitoring
+                </NavLink>
+            </div>
+
+
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
             </NavLink>
         </div>
 
+        <h1>Live Monitoring</h1>
+
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            <NavLink class="nav-link" href="/monitoring/live">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Monitoring
             </NavLink>
         </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/incidents">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> My Incidents
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/assignments">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Assignments
+            </NavLink>
+        </div>
+
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="/useroverview">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> User Overview
+            </NavLink>
+        </div>
+
+        if(_authService.CurrentUser?.Role == Role.Administrator))
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/incident-overview">
+                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> All Incidents
+                </NavLink>
+            </div>
+        })
+
+    
+
+
     </nav>
 </div>
 

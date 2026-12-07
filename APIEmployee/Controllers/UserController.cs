@@ -39,7 +39,7 @@ namespace APIAuthentication.Controllers
             return Ok(result);
         }
 
-        [HttpGet("user/me")]
+        [HttpGet("me")]
         public async Task<IActionResult> GetCurrentUserAsync()
         {
             var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
@@ -47,12 +47,23 @@ namespace APIAuthentication.Controllers
             return Ok(result);
         }
 
-        [HttpPatch("user/{userId}/role")]
-        public async Task<IActionResult> UpdateUserRoleAsync(Guid userId, [FromBody] UserRoleUpdateDto userRoleUpdateDto)
+        [HttpGet("users/{userId}")]
+        public async Task<IActionResult> GetUserInfoByIdAsync(Guid userId)
+        {
+            var requestingUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _userManagerService.GetUserInfoById(requestingUserId, userId);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Administrator")]
+        [HttpPatch("{userId}/role")]
+        public async Task<IActionResult> UpdateUserRoleAsync([FromBody] UserRoleUpdateDto userRoleUpdateDto)
         {
             var modifyingUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
-            var result = await _userManagerService.UpdateUserRoleAsync(modifyingUserId, userId, userRoleUpdateDto);
+            var result = await _userManagerService.UpdateUserRoleAsync(modifyingUserId, userRoleUpdateDto.UserId, userRoleUpdateDto);
 
             if (!result.IsAllowed)
                 return BadRequest(result.Message);
@@ -60,7 +71,8 @@ namespace APIAuthentication.Controllers
             return Ok(result);
         }
 
-        [HttpPatch("user/{userId}")]
+        [Authorize]
+        [HttpPatch("{userId}")]
         public async Task<IActionResult> UpdateUserAsync(Guid userId, [FromBody] UserUpdateDto userUpdateDto)
         {
             var modifyingUserId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);

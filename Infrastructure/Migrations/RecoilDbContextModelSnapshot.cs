@@ -627,8 +627,8 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTimeOffset?>("ModifiedAt")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Password_Hash")
                         .HasColumnType("nvarchar(max)");
@@ -641,6 +641,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<int>("Role")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("modifyingUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 

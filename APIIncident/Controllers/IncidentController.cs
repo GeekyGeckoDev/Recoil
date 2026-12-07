@@ -33,6 +33,16 @@ namespace APIIncident.Controllers
         }
 
         [Authorize]
+        [HttpGet("get-incidents-by-role")]
+        public async Task<IActionResult> GetIncidentsByRole()
+        {
+            var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _incidentManager.GetIncidentsRoleBaseAsync(userId);
+            return Ok(result);
+        }
+
+        [Authorize]
         [HttpGet("get-incident/{incidentId}")]
 
         public async Task<IActionResult> GetIncidentByIdAsync(Guid incidentId)

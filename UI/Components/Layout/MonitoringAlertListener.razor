@@ -39,20 +39,17 @@
                 @onclick="AknowledgeAssign">
             Save
         </button>
+
+        <select class="form-select" @bind="assignment.EmployeeId">
+         <option value="">Select employee...</option>
         @foreach(var user in users)
         {
-            <select class="form-select" @bind="assignment.EmployeeId">
-            <option value="">Select employee...</option>
-
-            @foreach (var employee in users)
-            {
-                <option value="@employee.Id">
-                    @employee.FirstName
+                <option value="@user.Id">
+                    @user.FirstName
                 </option>
-            }
-        </select>
             
         }
+        </select>
  </div>
 
 

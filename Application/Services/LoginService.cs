@@ -37,7 +37,7 @@ namespace Application.Services
             // Failed logins
             if (user == null)
             {
-                throw new LoginException("Invalid credentials");
+                throw new LoginException("Wrong email or password");
             }
 
 

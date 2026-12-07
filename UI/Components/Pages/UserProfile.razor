@@ -1,6 +1,8 @@
 ﻿@page "/profile"
+@page "/profile/{userId}"
 @using Microsoft.AspNetCore.Components.Authorization
 @using Shared.DTOs.EmployeeDTOs
+@inject AuthService AuthService
 @using UI.Authentication
 @using UI.Clients
 @inject UserClient _userClient
@@ -10,27 +12,65 @@
 
     <Authorized>
 
-        <h3>My User Profile</h3>
-        @if (_isLoading)
+     <h3>My User Profile</h3>
+
+@if (_isLoading)
+{
+    <p>Loading user profile...</p>
+}
+else if (_user == null)
+{
+    <p>User profile not found.</p>
+}
+else
+{
+    <div class="user-profile">
+        <section>
+
+              @if (updateStatus != null)
+                        {
+                            <div class="alert @(updateSuccess ? "alert-success" : "alert-danger")">
+                                @updateStatus
+                            </div>
+                        }
+            @if (editingUser != null)
+            {
+                <input type="text" @bind="editingUser.FirstName" placeholder="First Name" />
+                <input type="text" @bind="editingUser.LastName" placeholder="Last Name" />
+            }
+            else
+            {
+                <h4>@_user.FirstName @_user.LastName</h4>
+            }
+
+            @if (editingUser != null)
+            {
+                <input type="email" @bind="editingUser.Email" placeholder="Email" />
+            }
+            else
+            {
+                <p>@_user.Email</p>
+            }
+
+            <p><strong>Role:</strong> @_user.Role</p>
+            <p><strong>Created:</strong> @_user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
+            <p><strong>Modified:</strong> @_user.ModifiedAt?.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
+        </section>
+
+        @if (editingUser != null)
         {
-            <p>Loading user profile...</p>
-        }
-        else if (_user == null)
-        {
-            <p>User profile not found.</p>
+            <button class="btn btn-success" @onclick="UpdateUserProfileAsync">
+                Save Changes
+            </button>
         }
         else
         {
-            <div class="user-profile">
-                <section>
-                    <h4>@_user.FirstName @_user.LastName</h4>
-                    <p>@_user.Email</p>
-                    <p><strong>Role:</strong> @_user.Role</p>
-                    <p><strong>Created:</strong> @_user.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
-                    <p><strong>Modified:</strong> @_user.ModifiedAt?.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
-                </section>
-            </div>
+            <button class="btn btn-primary" @onclick="StartEditingUserProfile">
+                Edit Profile
+            </button>
         }
+    </div>
+}
     </Authorized>
     <NotAuthorized>
         <p>Please log in to access your user profile.</p>
@@ -40,18 +80,36 @@
 
 @code {
 
+    [Parameter]
+    public Guid? UserId { get; set; }
+
     private UserUpdateDto? editingUser;
 
     private UserInfoDto _user;
 
     private bool _isLoading;
 
+    private bool updateSuccess;
+
+    private string? updateStatus;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (UserId == Guid.Empty)
+        {
+            UserId = AuthService.Id;
+        }
+
+        
+        await LoadUserProfileAsync();
+    }
+    
     private async Task LoadUserProfileAsync()
     {
         _isLoading = true;
         try
         {
-            var user = _userClient.GetCurrentUserAsync();
+            _user = await _userClient.GetCurrentUserAsync();
         }
         catch (Exception ex)
         {
@@ -60,6 +118,48 @@
         finally
         {
             _isLoading = false;
+        }
+    }
+
+    private void StartEditingUserProfile()
+    {
+        if (_user != null)
+        {
+            editingUser = new UserUpdateDto
+            {
+                Id = _user.Id,
+                FirstName = _user.FirstName,
+                LastName = _user.LastName,
+                Email = _user.Email
+            };
+        }
+    }
+
+    public async Task UpdateUserProfileAsync()
+    {
+        if (editingUser != null)
+        {
+            try
+            {
+                var result = await _userClient.UpdateUserAsync(editingUser);
+
+                if (result.IsSuccessStatusCode)
+                {
+                    await LoadUserProfileAsync();
+                    updateStatus = "User profile updated successfully.";
+                    updateSuccess = true;
+
+                    editingUser = null; // Exit edit mode
+                }
+                else
+                {
+                    updateStatus = await result.Content.ReadAsStringAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error updating user profile: {ex.Message}");
+            }
         }
     }
 

@@ -36,13 +36,6 @@ namespace UI.Authentication
                     PropertyNameCaseInsensitive = true
                 });
 
-            if (loginResult is null ||
-                string.IsNullOrWhiteSpace(loginResult.AccessToken))
-            {
-                throw new InvalidOperationException(
-                    "Login response did not contain an access token.");
-            }
-
             await _tokenStore.SetAsync(loginResult.AccessToken);
 
             return true;

@@ -1,6 +1,7 @@
 ﻿using Domain.Enums;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
@@ -8,6 +9,7 @@ namespace Domain.Entities
 {
     public class User
     {
+        [Key]
         public Guid Id { get; set; }
 
         public string FirstName { get; set; } = string.Empty;
@@ -29,9 +31,9 @@ namespace Domain.Entities
         public Role Role { get; set; }
 
         public DateTimeOffset CreatedAt { get; set; }
-        public DateTimeOffset? ModifiedAt { get; set; }
+        public DateTime? ModifiedAt { get; set; }
 
-        public Guid modifyingUserId { get; set; }
+        public Guid? modifyingUserId { get; set; }
 
         public User(Guid id, string firstName, string lastName, string email,Role role)
         {

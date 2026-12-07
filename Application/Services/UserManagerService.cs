@@ -62,7 +62,7 @@ namespace Application.Services
 
             catch (Exception ex)
             {
-                return RuleResult.Fail($"Estate creation failed: {ex.Message}");
+                return RuleResult.Fail($"User creation failed: {ex.Message}");
             }
         }
 
@@ -81,8 +81,15 @@ namespace Application.Services
             return userDtos;
         }
 
-        public async Task<UserInfoDto> GetUserByIdAsync(Guid userId)
+        public async Task<UserInfoDto> GetUserInfoById(Guid requestingUserId, Guid userId)
         {
+            var requestingUser = await _userGetService.GetUserByIdAsync(requestingUserId);
+
+            if(requestingUser == null)
+                return null;
+            else if (requestingUser.Role != Domain.Enums.Role.Administrator && requestingUser.Id != userId)
+                return null;
+
             var user = await _userGetService.GetUserByIdAsync(userId);
             if (user == null)
                 return null;
@@ -90,24 +97,13 @@ namespace Application.Services
             return userDto;
         }
 
-        public async Task<RuleResult> UpdateUserAsync(UserUpdateDto userUpdateDto)
+        public async Task<UserInfoDto> GetUserByIdAsync(Guid userId)
         {
-            try
-            {
-                await _unitOfWork.ExecuteAsync(async () =>
-                {
-                    var user = await _userGetService.GetUserByIdAsync(userUpdateDto.Id);
-                    if (user == null)
-                        throw new Exception("User not found");
-                    UserMapper.UpdateUserFromDto(user, userUpdateDto);
-                    await _userCrudService.UpdateUserAsync(user);
-                });
-                return RuleResult.Success();
-            }
-            catch (Exception ex)
-            {
-                return RuleResult.Fail($"User update failed: {ex.Message}");
-            }
+            var user = await _userGetService.GetUserByIdAsync(userId);
+            if (user == null)
+                return null;
+            var userDto = UserMapper.ToInfoDto(user);
+            return userDto;
         }
 
         public async Task<RuleResult> UpdateUserRoleAsync(Guid modifyingUserId, Guid userId, UserRoleUpdateDto userRoleUpdateDto)
@@ -120,16 +116,21 @@ namespace Application.Services
             else if (modifyingUser.Role != Domain.Enums.Role.Administrator)
                 return RuleResult.Fail("Only Admin users can modify user roles");
 
+            else if (modifyingUserId == userId)
+                return RuleResult.Fail("You cannot modify your own role");
+
             else
             {
                 try
                 {
                     await _unitOfWork.ExecuteAsync(async () =>
                     {
-                        var user = await _userGetService.GetUserByIdAsync(userId);
-                        if (user == null)
-                            throw new Exception("User not found");
+                        var user = await _userGetService.GetUserByIdAsync(userId) ?? throw new Exception("User not found");
+
                         UserMapper.UpdateUserRoleFromDto(user, userRoleUpdateDto);
+
+                        user.modifyingUserId = modifyingUserId;
+
                         await _userCrudService.UpdateUserAsync(user);
                     });
                     return RuleResult.Success();

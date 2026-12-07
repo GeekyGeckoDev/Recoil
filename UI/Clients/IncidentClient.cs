@@ -18,6 +18,12 @@ namespace UI.Clients
                 ?? new List<IncidentTableviewDto>();
         }
 
+        public async Task<List<IncidentTableviewDto>> GetIncidentsByRoleAsync()
+        {
+            return await _httpClient.GetFromJsonAsync<List<IncidentTableviewDto>>("api/Incident/get-incidents-by-role")
+                ?? new List<IncidentTableviewDto>();
+        }
+
         public async Task<IncidentInfoDto?> GetIncidentByIdAsync(Guid incidentId)
         {
             var response = await _httpClient.GetAsync(
@@ -28,5 +34,7 @@ namespace UI.Clients
 
             return await response.Content.ReadFromJsonAsync<IncidentInfoDto>();
         }
+
+      
     }
 }

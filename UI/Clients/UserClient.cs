@@ -11,17 +11,19 @@ namespace UI.Clients
             _httpClient = httpClient;
         }
 
-        public async Task UpdateUserRoleAsync (UserRoleUpdateDto dto)
+        public async Task<HttpResponseMessage> UpdateUserRoleAsync(UserRoleUpdateDto dto)
         {
             var response = await _httpClient.PatchAsJsonAsync(
                 $"api/user/{dto.UserId}/role",
                 dto);
-            var content = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"Status: {response.StatusCode}");
-            Console.WriteLine($"Response: {content}");
-            response.EnsureSuccessStatusCode();
-        }
 
+            var content = await response.Content.ReadAsStringAsync();
+
+            Console.WriteLine($"Status: {response.StatusCode}");
+            Console.WriteLine($"Error: {content}");
+
+            return response;
+        }
         public async Task<UserInfoDto> GetCurrentUserAsync()
         {
             var response = await _httpClient.GetAsync("api/user/me");
@@ -29,15 +31,20 @@ namespace UI.Clients
             return await response.Content.ReadFromJsonAsync<UserInfoDto>();
         }
 
-        public async Task UpdateUserAsync(UserUpdateDto dto, Guid userId)
+        public async Task<UserInfoDto> GetUserInfoByIdAsync (Guid userId)
+        {
+            var response = await _httpClient.GetAsync($"api/user/users/{userId}");
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<UserInfoDto>();
+        }
+
+
+        public async Task<HttpResponseMessage> UpdateUserAsync(UserUpdateDto dto)
         {
             var response = await _httpClient.PatchAsJsonAsync(
-                $"api/user/{userId}",
+                $"api/user/{dto.Id}",
                 dto);
-            var content = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"Status: {response.StatusCode}");
-            Console.WriteLine($"Response: {content}");
-            response.EnsureSuccessStatusCode();
+            return response;
         }
 
         public async Task<List<UserInfoDto>> GetAllUsersAsync()

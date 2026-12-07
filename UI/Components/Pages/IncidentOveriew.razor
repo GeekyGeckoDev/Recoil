@@ -1,0 +1,92 @@
+﻿@page "/incident-overview"
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using Shared.DTOs
+@using UI.Clients
+@inject IncidentClient _incidentClient
+@rendermode InteractiveServer
+
+<AuthorizeView>
+    <Authorized>
+
+
+
+        @if (_isLoading)
+        {
+            <p>Loading incidents...</p>
+        }
+        else if (_incidents.Count == 0)
+        {
+            <p>No incidents assigned to you.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Created</th>
+                        <th>Incident start</th>
+                        <th>Status</th>
+                        <th>Source</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var incident in _incidents)
+                    {
+                        <tr>
+                            <td>@incident.Title</td>
+
+                            <td>
+                                @incident.CreatedAt
+                            </td>
+
+                            <td>
+                                @incident.StartDateTime
+                            </td>
+
+                            <td>
+                                @incident.Status
+                            </td>
+
+                            <td>
+                                @incident.Source
+                            </td>
+
+                            <td>
+                                <a href="@($"/incident/{incident.Id}")">
+                                    View incident
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </Authorized>
+
+    <NotAuthorized>
+        <p>Please log in to access incidents.</p>
+    </NotAuthorized>
+
+</AuthorizeView>
+
+@code {
+    private List<IncidentTableviewDto> _incidents = new();
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _incidents = await _incidentClient.GetIncidentsByRoleAsync();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+}

@@ -21,9 +21,6 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSignalR();
 
 
-//Authentication & Authorization
-
-// Authentication & Authorization
 // Authentication & Authorization
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
@@ -46,6 +43,7 @@ builder.Services.AddScoped<AlertHubClient>();
 //Bases fpr authHandler
 
 var userBase = builder.Configuration["ApiSettings:UserBaseUrl"];
+
 var incidentBase = builder.Configuration["Incident:IncidentUrl"];
 
 builder.Services.AddHttpClient<AuthClient>(c =>
@@ -53,6 +51,13 @@ builder.Services.AddHttpClient<AuthClient>(c =>
     c.BaseAddress = new Uri(userBase!);
 })
     .AddHttpMessageHandler<AuthHeaderHandler>();
+
+builder.Services.AddHttpClient<UserClient>(c =>
+{
+    c.BaseAddress = new Uri(userBase!);
+})
+    .AddHttpMessageHandler<AuthHeaderHandler>();
+
 
 builder.Services.AddHttpClient<RegisterClient>(c =>
 {
