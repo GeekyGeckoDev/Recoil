@@ -17,7 +17,9 @@ namespace Domain.Entities
 
         public IncidentImpact Impact { get; set; }
 
-        public DateTimeOffset ChangedAt { get; set; }
+        public DateTime ModifiedAt { get; set; }
+
+        public Guid ModifiedBy { get; set; }
 
         public Incident Incident { get; set; }
     }

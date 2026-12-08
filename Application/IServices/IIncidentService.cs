@@ -12,5 +12,7 @@ namespace Application.IServices
         Task<List<Incident>> GetAllIncidentsAsync();
 
         Task<Incident> GetIncidentByIdAsync(Guid incidentId);
+
+        Task UpdateIncidentAsync(Incident incident);
     }
 }

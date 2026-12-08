@@ -31,5 +31,10 @@ namespace Application.Services
             return await _incidentRepository.GetIncidentById(incidentId);
             
         }
+
+        public async Task UpdateIncidentAsync(Incident incident)
+        {
+            await _incidentRepository.UpdateIncidentAsync(incident);
+        }
     }
 }

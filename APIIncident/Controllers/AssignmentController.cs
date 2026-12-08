@@ -9,11 +9,11 @@ namespace APIIncident.Controllers
 
     [ApiController]
     [Route("api/incident-assignment")]
-    public class IncidentAssignmentController: ControllerBase
+    public class AssignmentController: ControllerBase
     {
         private readonly IAssignmentManager _assignmentManager;
 
-        public IncidentAssignmentController(IAssignmentManager assignmentManager)
+        public AssignmentController(IAssignmentManager assignmentManager)
         {
             _assignmentManager = assignmentManager;
         }
@@ -37,6 +37,15 @@ namespace APIIncident.Controllers
         {
             var requestingUser = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var assignments = await _assignmentManager.GetIncidentAssignmentsByUserId(requestingUser, userId);
+            return Ok(assignments);
+        }
+
+        [Authorize]
+        [HttpGet("assignments-by-incident/{incidentId}")]
+        public async Task<IActionResult> GetAssignmentsByIncidentIdAsync(Guid incidentId)
+        {
+            var requestingUser = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var assignments = await _assignmentManager.GetAssignmentsByIncidentIdAsync(requestingUser, incidentId);
             return Ok(assignments);
         }
 

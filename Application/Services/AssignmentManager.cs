@@ -75,6 +75,40 @@ namespace Application.Services
 
         }
 
+        public async Task<List<AssignmentInfoDto>> GetAssignmentsByIncidentIdAsync(Guid requestingUserId, Guid incidentId)
+        {
+            var assignments = await _assignmentService.GetAssignmentsByIncidentIdAsync(incidentId);
+            var assignmentDtos = new List<AssignmentInfoDto>();
+
+            if (assignments == null || assignments.Count == 0)
+            {
+                throw new ArgumentException("No assignments found for the given incident ID.");
+            }
+
+            if (requestingUserId == Guid.Empty)
+            {
+                throw new ArgumentException("Requesting user ID cannot be empty.");
+            }
+
+            var requestingUser = await _userGetService.GetUserByIdAsync(requestingUserId);
+
+            if (requestingUser.Role != Role.Administrator && requestingUser.Role != Role.SecurityAnalyst && requestingUser.Role != Role.IncidentResponder)
+            {
+                throw new UnauthorizedAccessException("You do not have permission to view assignments for this incident.");
+            }
+            foreach (var assignment in assignments)
+            {
+                var incident = await _incidentService.GetIncidentByIdAsync(assignment.IncidentId);
+                var assignmentDto = AssignmentMapper.ToInfoDto(assignment);
+                var assigningUser = await _userGetService.GetUserByIdAsync(assignment.AssignedBy);
+                var employeeUser = await _userGetService.GetUserByIdAsync(assignment.EmployeeId);
+                assignmentDto.AssignedByName = assigningUser.FirstName + " " + assigningUser.LastName;
+                assignmentDto.EmployeeName = employeeUser.FirstName + " " + employeeUser.LastName;
+                assignmentDtos.Add(assignmentDto);
+            }
+            return assignmentDtos;
+        }
+
         public async Task<List<IncidentAssignmentDto>> GetIncidentAssignmentsByUserId (Guid requestingUserId, Guid userId)
         {
             var requestingUser = await _userGetService.GetUserByIdAsync(requestingUserId);
@@ -90,7 +124,7 @@ namespace Application.Services
             foreach (var assignment in assignments)
             {
                 var incident = await _incidentService.GetIncidentByIdAsync(assignment.IncidentId);
-                var assignmentDto = IncidentAssignmentMapper.ToDto(assignment, incident);
+                var assignmentDto = AssignmentMapper.ToDto(assignment, incident);
                 var assigningUser = await _userGetService.GetUserByIdAsync(assignment.AssignedBy);
                 assignmentDto.AssignedBy = assigningUser.FirstName + " " + assigningUser.LastName;
                 assignmentDtos.Add(assignmentDto);

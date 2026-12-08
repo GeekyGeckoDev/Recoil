@@ -35,6 +35,17 @@ namespace UI.Clients
             return await response.Content.ReadFromJsonAsync<IncidentInfoDto>();
         }
 
-      
+        public async Task<HttpResponseMessage> UpdateIncidentAsync(IncidentUpdateDto dto)
+        {
+            var response = await _httpClient.PatchAsJsonAsync("api/Incident/update-incident", dto);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception("Failed to update incident.");
+            }
+
+            return response;
+        }
+
+
     }
 }

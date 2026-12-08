@@ -14,16 +14,36 @@ namespace Application.Services
 
         private readonly IUserGetService _userGetService;
 
-        public IncidentManager(IIncidentService incidentService, IUserGetService userGetService)
+        private readonly IAssignmentService _assignmentService;
+
+        public IncidentManager(IIncidentService incidentService, IUserGetService userGetService, IAssignmentService assignmentService)
         {
             _incidentService = incidentService;
             _userGetService = userGetService;
+            _assignmentService = assignmentService;
         }
 
         public async Task<IncidentInfoDto> GetIncidentByIdAsync (Guid incidentId)
         {
             var incident = await _incidentService.GetIncidentByIdAsync(incidentId);
-            return (IncidentMapper.ToInfoDto(incident));
+            var assignments = await _assignmentService.GetAssignmentsByIncidentIdAsync(incidentId);
+            incident.Assignments = assignments;
+            var incidentDto = IncidentMapper.ToInfoDto(incident);
+            foreach (var assignment in incidentDto.Assignments)
+            {
+                var user = await _userGetService.GetUserByIdAsync(assignment.EmployeeId);
+                if (user != null)
+                {
+                    assignment.EmployeeName = user.FirstName + " " + user.LastName;
+                }
+
+                var assigningUser = await _userGetService.GetUserByIdAsync(assignment.AssignedBy);
+                if (assigningUser != null)
+                {
+                    assignment.AssignedByName = assigningUser.FirstName + " " + assigningUser.LastName;
+                }
+            }
+            return incidentDto;
         }
 
         public async Task<List<IncidentTableviewDto>> GetIncidentsRoleBaseAsync (Guid userId)
@@ -85,6 +105,25 @@ namespace Application.Services
                 .ToList();
 
             return incidents;
+        }
+
+        public async Task UpdateIncidentAsync (Guid modifyerId, IncidentUpdateDto dto)
+        {
+            var modifyer = await _userGetService.GetUserByIdAsync(modifyerId);
+
+            if(modifyer.Role != Role.Administrator && modifyer.Role != Role.SecurityAnalyst && modifyer.Role != Role.IncidentResponder || modifyer == null)
+            {
+                throw new UnauthorizedAccessException("User does not have permission to update incidents.");
+            }
+
+            if (dto.Status == IncidentStatus.Resolved)
+            {
+                dto.ResolvedAt = DateTime.UtcNow;
+            }
+
+            await _incidentService.UpdateIncidentAsync(IncidentMapper.ToIncidentEntity(dto));
+
+
         }
     }
 }

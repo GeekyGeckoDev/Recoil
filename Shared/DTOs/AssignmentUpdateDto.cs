@@ -18,10 +18,10 @@ namespace Shared.DTOs
         public Guid Id { get; set; }
         public Guid IncidentId { get; set; }
         public Guid EmployeeId { get; set; }
-
+        public string EmployeeName { get; set; } = string.Empty;
         public DateTime AssignedAt { get; set; }
         public Guid AssignedBy { get; set; }
-
+        public string AssignedByName { get; set; } = string.Empty;
         public DateTime? RemovedAt { get; set; }
         public Guid? RemovedBy { get; set; }
 

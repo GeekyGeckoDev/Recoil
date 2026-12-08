@@ -13,6 +13,8 @@ namespace Application.IServices
 
         Task<IncidentAssignment> GetAssignmentFromIncidentAsync(Guid incidentId);
 
+        Task<List<IncidentAssignment>> GetAssignmentsByIncidentIdAsync(Guid incidentId);
+
         Task<List<IncidentAssignment>> GetAssignmentsByUserId(Guid userId);
     }
 }

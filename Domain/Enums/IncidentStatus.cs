@@ -6,6 +6,7 @@ namespace Domain.Enums
 {
     public enum IncidentStatus
     {
+        New,
         Down,
         Investigating,
         Identified,

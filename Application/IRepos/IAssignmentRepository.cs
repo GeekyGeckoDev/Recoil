@@ -15,6 +15,9 @@ namespace Application.IRepos
 
         Task<IncidentAssignment?> GetAssignmentByIncidentAsync(Guid incidentId);
 
+        Task<List<IncidentAssignment>> GetAssignmentsByIncidentIdAsync(Guid incidentId);
+
+
         Task<List<IncidentAssignment>> GetAssignmentsByUserId(Guid userId);
     }
 }

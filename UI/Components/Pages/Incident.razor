@@ -1,80 +1,174 @@
 ﻿@page "/incident"
 @page "/incident/{IncidentId:guid}"
+
+@using Domain.Enums
 @using Microsoft.AspNetCore.Components.Authorization
 @using Shared.DTOs
 @using UI.Clients
+
 @inject IncidentClient _incidentClient
+
 @rendermode InteractiveServer
 
 <AuthorizeView>
     <Authorized>
-<h3>Incident Overview</h3>
+        <h3>Incident Overview</h3>
 
-@if (_isLoading)
-{
-    <p>Loading incident...</p>
-}
-else if (_incident == null)
-{
-    <p>Incident not found.</p>
-}
-else
-{
-    <div class="incident-overview">
+        @if (_isLoading)
+        {
+            <p>Loading incident...</p>
+        }
+        else if (_incident == null)
+        {
+            <p>Incident not found.</p>
+        }
+        else
+        {
+            <div class="incident-page">
 
-        <section>
-            <h4>@_incident.Title</h4>
-            <p>@_incident.Description</p>
+                <!-- Incident Header -->
+                <section class="incident-header">
 
-            <p><strong>Status:</strong> @_incident.Status</p>
-            <p><strong>Source:</strong> @_incident.Source</p>
-            <p><strong>Created:</strong> @_incident.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</p>
-            <p><strong>Modified:</strong> @FormatDate(_incident.ModifiedAt)</p>
-        </section>
+                    <div class="incident-header-top">
+                        <div>
+                            <h2>@_incident.Title</h2>
+                            <p>@_incident.Description</p>
+                        </div>
 
-        <hr />
+                        <div class="incident-info-item">
+                            <span>Status</span>
+                            <span class="incident-status">
+                                @_incident.Status
+                            </span>
+                        </div>
+                        <div class="incident-info-item">
+                            <span>Severity</span>
+                            <strong>
+                                <span class="severity-badge @GetSeverityClass(_incident.Severity)">
+                                    @_incident.Severity
+                                </span>
+                            </strong>
+                        </div>
+                    </div>
 
-        <section>
-            <h4>Incident Timeline</h4>
+                    <div class="incident-header-info">
 
-            <p><strong>Started:</strong> @_incident.StartDateTime</p>
-            <p><strong>Detected:</strong> @FormatDate(_incident.DetectedAt)</p>
-            <p><strong>Contained:</strong> @FormatDate(_incident.ContainedAt)</p>
-            <p><strong>Eradicated:</strong> @FormatDate(_incident.EradicatedAt)</p>
-            <p><strong>Resolved:</strong> @FormatDate(_incident.ResolvedAt)</p>
-            <p><strong>Ended:</strong> @FormatDate(_incident.EndDateTime)</p>
-        </section>
+                        <div class="incident-info-item">
+                            <span>Incident ID</span>
+                            <strong>@_incident.Id</strong>
+                        </div>
 
-        <hr />
+                        <div class="incident-info-item">
+                            <span>Category</span>
+                            <strong>@_incident.Category</strong>
+                        </div>
 
-        <section>
-            <h4>Playbook</h4>
+                        <div class="incident-info-item">
+                            <span>Source</span>
+                            <strong>@_incident.Source</strong>
+                        </div>
 
-          
-        </section>
+                        <div class="incident-info-item">
+                            <span>Created</span>
+                            <strong>@FormatDate(_incident.CreatedAt)</strong>
+                        </div>
 
-        <hr />
+                        <div class="incident-info-item">
+                            <span>Started</span>
+                            <strong>@FormatDate(_incident.StartDateTime)</strong>
+                        </div>
 
-        <section>
-            <h4>Assignments</h4>
-        </section>
+                        <div class="incident-info-item">
+                            <span>Ended</span>
+                            <strong>@FormatDate(_incident.EndDateTime)</strong>
+                        </div>
 
-        <hr />
+                        <div class="incident-info-item">
+                            <span>Last Modified</span>
+                            <strong>@FormatDate(_incident.ModifiedAt)</strong>
+                        </div>
 
-        <section>
-            <h4>Response Tasks</h4>
-          
-        </section>
+                    </div>
 
-    </div>
-}
+                </section>
+
+                <!-- Incident Content Grid -->
+                <div class="incident-grid">
+
+                    <section class="incident-container">
+                        <h4>Playbook & Response Tasks</h4>
+                    </section>
+
+                    <section class="incident-container">
+                            <h4>Assignments</h4>
+
+                            @if (_incident.Assignments.Count == 0)
+                            {
+                                <p class="empty-message">No assignments found.</p>
+                            }
+                            else
+                            {
+                                @foreach (var assignment in _incident.Assignments)
+                                {
+                                    <div class="assignment-entry">
+
+                                        <div class="assignment-summary"
+                                             @onclick="() => ToggleAssignment(assignment.Id)">
+
+                                            <div class="assignment-employee">
+                                                <strong>@assignment.EmployeeName</strong>
+                                                <span>
+                                                    Assigned @assignment.AssignedAt.ToString("dd-MM-yyyy HH:mm")
+                                                </span>
+                                            </div>
+
+                                            <div class="assignment-status">
+                                                @if (assignment.RemovedAt == null)
+                                                {
+                                                    <span class="assignment-active">Active</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="assignment-removed">Removed</span>
+                                                }
+
+                                                <span>
+                                                    @(_expandedAssignments.Contains(assignment.Id) ? "▲" : "▼")
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        @if (_expandedAssignments.Contains(assignment.Id))
+                                        {
+                                            <div class="assignment-details">
+                                                <p><strong>Employee ID:</strong> @assignment.EmployeeId</p>
+                                                <p><strong>Assigned by:</strong> @assignment.AssignedByName</p>
+                                                <p><strong>Removed at:</strong> @FormatDate(assignment.RemovedAt)</p>
+                                            </div>
+                                        }
+
+                                    </div>
+                                }
+                            }
+                    </section>
+
+                    <section class="incident-container">
+                        <h4>Timeline & Impact</h4>
+                    </section>
+
+                    <section class="incident-container">
+                        <h4>Evidence Collections</h4>
+                    </section>
+
+                </div>
+
+            </div>
+        }
     </Authorized>
 
-    
     <NotAuthorized>
-        <p>Please log in to access this incident</p>
+        <p>Please log in to access this incident.</p>
     </NotAuthorized>
-
 </AuthorizeView>
 
 @code {
@@ -110,5 +204,28 @@ else
         return date.HasValue
             ? date.Value.ToLocalTime().ToString("dd-MM-yyyy HH:mm")
             : "Not yet";
+    }
+
+    private static string GetSeverityClass(Severity severity)
+    {
+        return severity switch
+        {
+            Severity.Warning => "severity-warning",
+            Severity.Low => "severity-low",
+            Severity.Medium => "severity-medium",
+            Severity.High => "severity-high",
+            Severity.Critical => "severity-critical",
+            _ => string.Empty
+        };
+    }
+
+    private HashSet<Guid> _expandedAssignments = [];
+
+    private void ToggleAssignment(Guid assignmentId)
+    {
+        if (!_expandedAssignments.Add(assignmentId))
+        {
+            _expandedAssignments.Remove(assignmentId);
+        }
     }
 }

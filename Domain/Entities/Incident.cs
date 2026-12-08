@@ -20,10 +20,14 @@ namespace Domain.Entities
 
         public DateTimeOffset CreatedAt { get; set; }
         public DateTime StartDateTime { get; set; }
+
+        public Severity IncidentSeverity { get; set; } = Severity.Medium;
         public DateTime? EndDateTime { get; set; }
 
         //Current status of the incident. This is a simple enum, not a separate entity, because the set of statuses is fixed and small.
-        public IncidentStatus Status { get; set; } = IncidentStatus.Investigating;
+        public IncidentStatus Status { get; set; } = IncidentStatus.New;
+
+        public IncidentCategory Category { get; set; }
 
         public string Source { get; set; } = string.Empty;
 

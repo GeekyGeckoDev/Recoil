@@ -14,6 +14,8 @@ namespace Application.IServices
 
         Task<List<IncidentAssignmentDto>> GetIncidentAssignmentsByUserId(Guid requestingUser, Guid userId);
 
+        Task<List<AssignmentInfoDto>> GetAssignmentsByIncidentIdAsync(Guid requestingUserId, Guid incidentId);
+
 
     }
 }

@@ -15,7 +15,7 @@ namespace Domain.Entities
 
         public PlaybookPhase Phase { get; set; }
 
-        public bool isRequired { get; set; }
+        public bool IsRequired { get; set; }
 
         public List<string> ChecklistItems { get; set; } = [];
 

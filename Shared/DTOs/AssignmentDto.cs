@@ -18,4 +18,14 @@ namespace Shared.DTOs
         public string AssignedBy { get; set; }
 
     }
+
+    public class AssignmentDto
+    {
+        public Guid Id { get; set; }
+        public Guid IncidentId { get; set; }
+        public string IncidentTitle { get; set; }
+        public Guid EmployeeId { get; set; }
+        public DateTime AssignedAt { get; set; }
+        public string AssignedBy { get; set; }
+    }
 }

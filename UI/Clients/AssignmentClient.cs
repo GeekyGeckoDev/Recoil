@@ -37,5 +37,16 @@ namespace UI.Clients
             var assignments = await response.Content.ReadFromJsonAsync<List<IncidentAssignmentDto>>();
             return assignments ?? new List<IncidentAssignmentDto>();
         }
+
+        public async Task<List<AssignmentInfoDto>> GetAssignmentsByIncidentIdAsync(Guid incidentId)
+        {
+            var response = await _httpCLient.GetAsync($"api/incident-assignment/assignments-by-incident/{incidentId}");
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception($"Failed to get assignments for incident. Status code: {response.StatusCode}");
+            }
+            var assignments = await response.Content.ReadFromJsonAsync<List<AssignmentInfoDto>>();
+            return assignments ?? new List<AssignmentInfoDto>();
+        }
     }
 }

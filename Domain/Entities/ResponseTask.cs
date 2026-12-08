@@ -20,6 +20,8 @@ namespace Domain.Entities
 
         public Guid AssignedTo { get; set; }
 
+        public Guid AssignedBy { get; set; }
+
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
         public DateTimeOffset? DueAt { get; set; }
         public DateTimeOffset? CompletedAt { get; set; }

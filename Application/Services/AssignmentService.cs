@@ -31,6 +31,11 @@ namespace Application.Services
             return await _assignmentRepository.GetAssignmentByIncidentAsync(incidentId);
         }
 
+        public async Task<List<IncidentAssignment>> GetAssignmentsByIncidentIdAsync(Guid incidentId)
+        {
+            return await _assignmentRepository.GetAssignmentsByIncidentIdAsync(incidentId);
+        }
+
         public async Task<List<IncidentAssignment>> GetAllAssignmentsAsync ()
         {
             return await _assignmentRepository.GetAllAssignmentsAsync();

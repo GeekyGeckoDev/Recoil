@@ -52,5 +52,14 @@ namespace APIIncident.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Administrator,SecurityAnalyst,IncidentResponder")]
+        [HttpPatch("update-incident")]
+        public async Task<IActionResult> UpdateIncidentAsync([FromBody] IncidentUpdateDto dto)
+        {
+            var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            await _incidentManager.UpdateIncidentAsync(userId, dto);
+            return Ok();
+        }
+
     }
 }

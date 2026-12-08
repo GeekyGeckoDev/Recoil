@@ -279,6 +279,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ContainedAt")
                         .HasColumnType("datetime2");
 
@@ -301,6 +304,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("EradicatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("IncidentSeverity")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("ModifiedAt")
                         .HasColumnType("datetime2");
@@ -369,9 +375,6 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTimeOffset>("ChangedAt")
-                        .HasColumnType("datetimeoffset");
-
                     b.Property<Guid>("ChangedBy")
                         .HasColumnType("uniqueidentifier");
 
@@ -379,6 +382,12 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<Guid>("IncidentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ModifiedBy")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("NewImpact")
@@ -528,6 +537,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Order")
                         .HasColumnType("int");
 
@@ -541,9 +553,6 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("isRequired")
-                        .HasColumnType("bit");
-
                     b.HasKey("Id");
 
                     b.HasIndex("PlaybookId");
@@ -555,6 +564,9 @@ namespace Infrastructure.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignedBy")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("AssignedTo")
