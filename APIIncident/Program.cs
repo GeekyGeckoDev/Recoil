@@ -41,6 +41,10 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 
+builder.Services.AddScoped<IImpactChangeRepository, ImpactChangeRepository>();
+builder.Services.AddScoped<IImpactChangeService, ImpactChangeService>();
+builder.Services.AddScoped<IImpactChangeManager, ImpactChangeManager>();
+
 builder.Services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();

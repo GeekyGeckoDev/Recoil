@@ -12,15 +12,20 @@ namespace Domain.Entities
         public Guid IncidentId { get; set; }
 
         public Guid ChangedBy { get; set; }
-        public IncidentImpact PreviousImpact { get; set; }
-        public IncidentImpact NewImpact { get; set; }
+        public ServiceStatus PreviousImpact { get; set; }
+        public ServiceStatus NewImpact { get; set; }
 
-        public IncidentImpact Impact { get; set; }
+        public ServiceStatus Impact { get; set; }
 
         public DateTime ModifiedAt { get; set; }
 
         public Guid ModifiedBy { get; set; }
 
         public Incident Incident { get; set; }
+
+        public IncidentImpactChange()
+        {
+            Id = new Guid();
+        }
     }
 }

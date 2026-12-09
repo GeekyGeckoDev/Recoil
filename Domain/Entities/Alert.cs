@@ -21,9 +21,11 @@ namespace Domain.Entities
         //The process of setting the rules and the thresholds that determine when an alert should be triggered. This could include things like setting a threshold for CPU usage, defining what constitutes an error, etc.
         public Guid? AlertConfigId { get; set; }
 
+        public AlertEvaluationState AlertEvaluationState { get; set; }
+
         public Guid? IncidentId { get; set; }
 
-        public IncidentImpact ImpactAtFireTime { get; set; }
+        public ServiceStatus ServiceStatusAtFireTime { get; set; }
 
 
         //Text/payload at the moment the alert was triggered. This could include things like the error message, the current CPU usage, etc.
@@ -66,7 +68,7 @@ namespace Domain.Entities
 
         public Alert(
     Guid? alertConfigId,
-    IncidentImpact impactAtFireTime,
+    ServiceStatus impactAtFireTime,
     string message,
     string messageFingerprint,
     DateTimeOffset firedAt,
@@ -74,7 +76,7 @@ namespace Domain.Entities
         {
             Id = Guid.NewGuid();
             AlertConfigId = alertConfigId;
-            ImpactAtFireTime = impactAtFireTime;
+            ServiceStatusAtFireTime = impactAtFireTime;
             Message = message;
             MessageFingerprint = messageFingerprint;
             FiredAt = firedAt;

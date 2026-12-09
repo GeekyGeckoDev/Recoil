@@ -13,7 +13,7 @@ namespace Shared.Mappers
             return new Alert
             {
                 AlertConfigId = request.AlertConfigId,
-                ImpactAtFireTime = request.ImpactAtFireTime,
+                ServiceStatusAtFireTime = request.ImpactAtFireTime,
                 Message = request.Message,
                 MessageFingerprint = request.MessageFingerprint,
                 FiredAt = request.FiredAt,

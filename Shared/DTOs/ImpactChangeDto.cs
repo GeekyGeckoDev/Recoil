@@ -13,12 +13,21 @@ namespace Shared.DTOs
 
         public Guid ModifiedBy { get; set; }
 
-        public IncidentImpact PreviousImpact { get; set; }
+        public ServiceStatus PreviousImpact { get; set; }
 
-        public IncidentImpact NewImpact { get; set; }
+        public ServiceStatus NewImpact { get; set; }
 
-        public IncidentImpact Impact { get; set; }
+        public ServiceStatus Impact { get; set; }
         public DateTime ModifiedAt { get; set; }
 
     }
+
+    public class ImpactChangeCreateDto
+    {
+        public Guid IncidentId { get; set; }
+        public ServiceStatus NewImpact { get; set; }
+
+    }
+
+  
 }

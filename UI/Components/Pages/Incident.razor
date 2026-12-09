@@ -31,8 +31,82 @@
 
                     <div class="incident-header-top">
                         <div>
-                            <h2>@_incident.Title</h2>
-                            <p>@_incident.Description</p>
+                            @if (!_isEditing)
+                            {
+                                <div>
+                                    <h2>@_incident.Title</h2>
+                                    <p>@_incident.Description</p>
+                                </div>
+
+                                <button class="incident-edit-button" @onclick="BeginEdit">
+                                    Edit Incident
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="incident-edit-form">
+
+                                    <label>Title</label>
+                                    <input type="text" @bind="_editTitle" />
+
+                                    <label>Description</label>
+                                    <textarea @bind="_editDescription"></textarea>
+
+                                    <label>Status</label>
+                                    <select @bind="_editStatus">
+                                        @foreach (IncidentStatus status in Enum.GetValues<IncidentStatus>())
+                                        {
+                                            <option value="@status">@status</option>
+                                        }
+                                    </select>
+
+                                    <label>Category</label>
+                                    <select @bind="_editCategory">
+                                        @foreach (IncidentCategory category in Enum.GetValues<IncidentCategory>())
+                                        {
+                                            <option value="@category">@category</option>
+                                        }
+                                    </select>
+
+                                    <h5>Incident Milestones</h5>
+
+                                    <label>
+                                        <input type="checkbox" @bind="_editEnded" />
+                                        Incident Ended
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" @bind="_editContained" />
+                                        Incident Contained
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" @bind="_editEradicated" />
+                                        Threat Eradicated
+                                    </label>
+
+                                    <label>
+                                        <input type="checkbox" @bind="_editResolved" />
+                                        Incident Resolved
+                                    </label>
+
+                                    @if (!string.IsNullOrEmpty(_saveError))
+                                    {
+                                        <p class="validation-message">@_saveError</p>
+                                    }
+
+                                    <div class="incident-edit-actions">
+                                        <button @onclick="SaveIncident" disabled="@_isSaving">
+                                            @(_isSaving ? "Saving..." : "Save Changes")
+                                        </button>
+
+                                        <button @onclick="CancelEdit" disabled="@_isSaving">
+                                            Cancel
+                                        </button>
+                                    </div>
+
+                                </div>
+                            }
                         </div>
 
                         <div class="incident-info-item">
@@ -153,7 +227,96 @@
                     </section>
 
                     <section class="incident-container">
+                        <div class="current-impact">
+                            <div>
+                                <span class="impact-label">Current Impact</span>
+                                <strong class="current-impact-value">
+                                    @_incident.Impact
+                                </strong>
+                            </div>
+
+                            @if (!_isEditingImpact)
+                            {
+                                <button class="incident-edit-button"
+                                        @onclick="BeginEditImpact">
+                                    Update Impact
+                                </button>
+                            }
+                        </div>
+
+                        @if (_isEditingImpact)
+                        {
+                            <div class="impact-edit-form">
+                                <label>New Impact</label>
+
+                                <select @bind="_newImpact">
+                                    @foreach (var impact in
+                                        Enum.GetValues<ServiceStatus>())
+                                    {
+                                        <option value="@impact">@impact</option>
+                                    }
+                                </select>
+
+                                @if (!string.IsNullOrEmpty(_impactSaveError))
+                                {
+                                    <p class="validation-message">@_impactSaveError</p>
+                                }
+
+                                <div class="incident-edit-actions"> 
+                                    <button @onclick="CancelEditImpact"
+                                            disabled="@_isSavingImpact">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        }
                         <h4>Timeline & Impact</h4>
+
+                        <h5>Impact History</h5>
+
+                        @if (_incident.ImpactChanges == null ||
+                             _incident.ImpactChanges.Count == 0)
+                        {
+                            <p class="empty-message">No impact changes recorded.</p>
+                        }
+                        else
+                        {
+                            @foreach (var impact in _incident.ImpactChanges
+                                .OrderByDescending(x => x.ModifiedAt))
+                            {
+                                <div class="impact-entry">
+
+                                    <div class="impact-summary"
+                                         @onclick="() => ToggleImpact(impact.Id)">
+
+                                        <div class="impact-values">
+                                            <strong>
+                                                @impact.PreviousImpact → @impact.NewImpact
+                                            </strong>
+                                            <span>
+                                                @FormatDate(impact.ModifiedAt)
+                                            </span>
+                                        </div>
+
+                                        <span>
+                                            @(_expandedImpacts.Contains(impact.Id)
+                                                ? "▲" : "▼")
+                                        </span>
+                                    </div>
+
+                                    @if (_expandedImpacts.Contains(impact.Id))
+                                    {
+                                        <div class="impact-details">
+                                            <p>
+                                                <strong>Modified by:</strong>
+                                                @impact.ModifiedBy
+                                            </p>
+                                        </div>
+                                    }
+
+                                </div>
+                            }
+                        }
                     </section>
 
                     <section class="incident-container">
@@ -177,6 +340,57 @@
 
     private IncidentInfoDto? _incident;
     private bool _isLoading = true;
+
+    private bool _isEditing;
+    private bool _isSaving;
+    private string? _saveError;
+
+    private string _editTitle = string.Empty;
+    private string _editDescription = string.Empty;
+
+    private IncidentStatus _editStatus;
+    private IncidentCategory _editCategory;
+
+    private bool _editEnded;
+    private bool _editContained;
+    private bool _editEradicated;
+    private bool _editResolved;
+
+    private bool _isEditingImpact;
+    private bool _isSavingImpact;
+    private string? _impactSaveError;
+
+    private ServiceStatus _newImpact;
+
+    private HashSet<Guid> _expandedImpacts = [];
+
+    private void ToggleImpact(Guid impactId)
+    {
+        if (!_expandedImpacts.Add(impactId))
+        {
+            _expandedImpacts.Remove(impactId);
+        }
+
+
+    }
+
+    private void BeginEditImpact()
+    {
+        if (_incident == null)
+            return;
+
+        _newImpact = _incident.Impact;
+        _impactSaveError = null;
+        _isEditingImpact = true;
+
+
+    }
+
+    private void CancelEditImpact()
+    {
+        _isEditingImpact = false;
+        _impactSaveError = null;
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -226,6 +440,93 @@
         if (!_expandedAssignments.Add(assignmentId))
         {
             _expandedAssignments.Remove(assignmentId);
+        }
+    }
+
+    private void BeginEdit()
+    {
+        if (_incident == null)
+            return;
+
+        _editTitle = _incident.Title;
+        _editDescription = _incident.Description;
+        _editStatus = _incident.Status;
+        _editCategory = _incident.Category;
+
+        _editEnded = _incident.EndDateTime.HasValue;
+        _editContained = _incident.ContainedAt.HasValue;
+        _editEradicated = _incident.EradicatedAt.HasValue;
+        _editResolved = _incident.ResolvedAt.HasValue;
+
+        _saveError = null;
+        _isEditing = true;
+    }
+
+    private void CancelEdit()
+    {
+        _isEditing = false;
+        _saveError = null;
+    }
+
+    private static DateTime? GetTimestamp(bool isSet, DateTime? existing)
+    {
+        if (!isSet)
+            return null;
+
+        return existing ?? DateTime.UtcNow;
+    }
+
+    private async Task SaveIncident()
+    {
+        if (_incident == null)
+            return;
+
+        _isSaving = true;
+        _saveError = null;
+
+        try
+        {
+            var changes = new List<ImpactChangeCreateDto>();
+
+            if (_newImpact != _incident.Impact)
+            {
+                changes.Add(new ImpactChangeCreateDto
+                {
+                    IncidentId = _incident.Id,
+                    NewImpact = _newImpact
+                });
+            }
+
+            var dto = new IncidentUpdateDto
+            {
+                Id = _incident.Id,
+                Title = _editTitle,
+                Description = _editDescription,
+                Status = _editStatus,
+                Category = _editCategory,
+
+                EndDateTime = GetTimestamp(_editEnded, _incident.EndDateTime),
+                ContainedAt = GetTimestamp(_editContained, _incident.ContainedAt),
+                EradicatedAt = GetTimestamp(_editEradicated, _incident.EradicatedAt),
+                ResolvedAt = GetTimestamp(_editResolved, _incident.ResolvedAt),
+
+                ImpactChanges = changes
+            };
+
+            await _incidentClient.UpdateIncidentAsync(dto);
+
+            _incident = await _incidentClient.GetIncidentByIdAsync(_incident.Id);
+
+            _isEditing = false;
+            _isEditingImpact = false;
+        }
+        catch (Exception ex)
+        {
+            _saveError = ex.Message;
+        }
+        finally
+        {
+            _isSaving = false;
         }
     }
 }

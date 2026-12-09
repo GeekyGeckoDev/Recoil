@@ -1,0 +1,206 @@
+
+.add-config-page {
+    padding: 24px;
+    color: var(--recoil-text);
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.config-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    gap: 20px;
+}
+
+    .config-header h2 {
+        margin: 0;
+        font-size: 1.6rem;
+    }
+
+    .config-header p {
+        color: var(--recoil-text-muted);
+        margin-top: 6px;
+    }
+
+.config-form-container {
+    background: var(--recoil-surface);
+    border: 1px solid var(--recoil-border);
+    border-radius: 8px;
+    padding: 28px;
+}
+
+.config-section {
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--recoil-border);
+}
+
+    .config-section:last-of-type {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .config-section h3 {
+        margin: 0 0 6px;
+        font-size: 1.1rem;
+    }
+
+.section-description,
+.field-description {
+    color: var(--recoil-text-muted);
+    font-size: 0.85rem;
+}
+
+.section-description {
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .form-group input:not([type="checkbox"]),
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background: var(--recoil-background);
+        border: 1px solid var(--recoil-border);
+        border-radius: 5px;
+        padding: 11px 12px;
+        color: var(--recoil-text);
+        font: inherit;
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--recoil-purple-hover);
+        }
+
+.threshold-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.active-toggle {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--recoil-background);
+    padding: 14px;
+    border: 1px solid var(--recoil-border);
+    border-radius: 5px;
+}
+
+    .active-toggle > div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .active-toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--recoil-purple-hover);
+        cursor: pointer;
+    }
+
+.config-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--recoil-border);
+}
+
+    .config-actions button,
+    .config-back-button {
+        padding: 10px 18px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.2s ease;
+    }
+
+.config-save-button {
+    background: var(--recoil-purple);
+    color: var(--recoil-text);
+    border: 1px solid var(--recoil-purple-border);
+}
+
+    .config-save-button:hover {
+        background: var(--recoil-purple-hover);
+    }
+
+.config-cancel-button,
+.config-back-button {
+    background: var(--recoil-background);
+    color: var(--recoil-text-muted);
+    border: 1px solid var(--recoil-border);
+}
+
+    .config-cancel-button:hover,
+    .config-back-button:hover {
+        background: var(--recoil-border);
+        color: var(--recoil-text);
+    }
+
+.config-error {
+    background: #512d25;
+    color: #f09a78;
+    border: 1px solid #8a4935;
+    padding: 12px;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .config-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .threshold-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .config-form-container {
+        padding: 18px;
+    }
+
+    .config-actions {
+        flex-direction: column-reverse;
+    }
+
+        .config-actions button {
+            width: 100%;
+        }
+}

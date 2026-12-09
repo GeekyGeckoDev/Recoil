@@ -54,10 +54,10 @@ namespace APIIncident.Controllers
 
         [Authorize(Roles = "Administrator,SecurityAnalyst,IncidentResponder")]
         [HttpPatch("update-incident")]
-        public async Task<IActionResult> UpdateIncidentAsync([FromBody] IncidentUpdateDto dto)
+        public async Task<IActionResult> UpdateIncidentAsync([FromBody] IncidentUpdateDto dto, CancellationToken cancellationToken)
         {
             var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            await _incidentManager.UpdateIncidentAsync(userId, dto);
+            await _incidentManager.UpdateIncidentAsync(userId, dto, cancellationToken);
             return Ok();
         }
 

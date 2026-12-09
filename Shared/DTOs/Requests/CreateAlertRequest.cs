@@ -9,7 +9,7 @@ namespace Shared.DTOs.Requests
     {
         public Guid? AlertConfigId { get; set; }
 
-        public IncidentImpact ImpactAtFireTime { get; set; }
+        public ServiceStatus ImpactAtFireTime { get; set; }
 
         public string Message { get; set; } = string.Empty;
 

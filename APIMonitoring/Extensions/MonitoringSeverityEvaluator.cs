@@ -19,15 +19,14 @@ namespace APIMonitoring.Extensions
             
         }
         public async Task<MonitoringSeverity> EvaluateSeverityAsync(
-                    HttpRequestMonitoringEvent monitoringEvent,
-                    CancellationToken cancellationToken)
+     HttpRequestMonitoringEvent monitoringEvent,
+     CancellationToken cancellationToken)
         {
-            if (monitoringEvent.ResponseStatus >= 500)
-            {
+            await _alertHandler.ProcessHttpEventAsync(
+                monitoringEvent, cancellationToken);
 
-                await _alertHandler.CreateHttpAlertAsync(monitoringEvent, cancellationToken);
+            if (monitoringEvent.ResponseStatus >= 500)
                 return MonitoringSeverity.SecurityEvent;
-            }
 
             if (monitoringEvent.ResponseStatus >= 400)
                 return MonitoringSeverity.Warning;

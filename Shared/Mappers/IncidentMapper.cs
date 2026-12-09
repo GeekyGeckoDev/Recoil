@@ -22,6 +22,7 @@ namespace Shared.Mappers
                 Source = incident.Source,
                 ModifiedAt = incident.ModifiedAt,
                 Severity = incident.IncidentSeverity,
+                Impact = incident.Impact,
                 Playbook = incident.Playbook != null
                 ? PlaybookMapper.ToDto(incident.Playbook)
                 : null,
@@ -54,19 +55,15 @@ namespace Shared.Mappers
 
         }
 
-        public static Incident ToIncidentEntity (IncidentUpdateDto dto)
+        public static void UpdateIncidentEntity(Incident incident, IncidentUpdateDto dto)
         {
-            return new Incident
-            {
-                Id = dto.Id,
-                Title = dto.Title,
-                Description = dto.Description,
-                EndDateTime = dto.EndDateTime,
-                Status = dto.Status,
-                ContainedAt = dto.ContainedAt,
-                EradicatedAt = dto.EradicatedAt,
-                ResolvedAt = dto.ResolvedAt,
-            };
+            incident.Title = dto.Title;
+            incident.Description = dto.Description;
+            incident.EndDateTime = dto.EndDateTime;
+            incident.Status = dto.Status;
+            incident.ContainedAt = dto.ContainedAt;
+            incident.EradicatedAt = dto.EradicatedAt;
+            incident.ResolvedAt = dto.ResolvedAt;
         }
     }
 }

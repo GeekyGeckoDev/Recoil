@@ -46,6 +46,8 @@ var userBase = builder.Configuration["ApiSettings:UserBaseUrl"];
 
 var incidentBase = builder.Configuration["Incident:IncidentUrl"];
 
+var configBase = builder.Configuration["Alerting:ConfigUrl"];
+
 builder.Services.AddHttpClient<AuthClient>(c =>
 {
     c.BaseAddress = new Uri(userBase!);
@@ -77,6 +79,11 @@ builder.Services.AddHttpClient<IncidentClient>(c =>
 })
     .AddHttpMessageHandler<AuthHeaderHandler>();
 
+builder.Services.AddHttpClient<ConfigClient>(c =>
+{
+    c.BaseAddress = new Uri(configBase!);
+})
+    .AddHttpMessageHandler<AuthHeaderHandler>();
 
 
 

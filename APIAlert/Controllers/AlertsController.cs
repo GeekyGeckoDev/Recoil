@@ -28,6 +28,16 @@ namespace APIAlert.Controllers
 
             return Ok();
         }
+
+        [HttpPost]
+        public async Task<IActionResult> ProcessHttpEventAsync([FromBody] HttpRequestMonitoringEvent monitoringEvent,
+            CancellationToken cancellationToken)
+        {
+            await _alertHandler.CreateHttpAlertAsync(monitoringEvent, cancellationToken);
+
+            return Ok();
+
+        }
     }
 
 }

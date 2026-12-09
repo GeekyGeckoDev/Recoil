@@ -37,14 +37,14 @@ namespace Infrastructure.Migrations
                     b.Property<Guid?>("AlertConfigId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("AlertEvaluationStateId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("AssignmentId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("FiredAt")
                         .HasColumnType("datetimeoffset");
-
-                    b.Property<int>("ImpactAtFireTime")
-                        .HasColumnType("int");
 
                     b.Property<Guid?>("IncidentId")
                         .HasColumnType("uniqueidentifier");
@@ -66,6 +66,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("ResolvedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int>("ServiceStatusAtFireTime")
+                        .HasColumnType("int");
+
                     b.Property<int>("Source")
                         .HasColumnType("int");
 
@@ -78,6 +81,8 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AlertConfigId");
+
+                    b.HasIndex("AlertEvaluationStateId");
 
                     b.HasIndex("AssignmentId");
 
@@ -101,8 +106,8 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Comparison")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
@@ -128,6 +133,47 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AlertConfigs");
+                });
+
+            modelBuilder.Entity("Domain.Entities.AlertEvaluationState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AlertConfigId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConsecutiveSuccesses")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CorrelationKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsTriggered")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastEvaluatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("WindowStartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlertConfigId");
+
+                    b.ToTable("AlertEvaluationStates");
                 });
 
             modelBuilder.Entity("Domain.Entities.AuditLog", b =>
@@ -304,6 +350,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("EradicatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("Impact")
+                        .HasColumnType("int");
 
                     b.Property<int>("IncidentSeverity")
                         .HasColumnType("int");
@@ -850,6 +899,12 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("AlertConfigId");
 
+                    b.HasOne("Domain.Entities.AlertEvaluationState", "AlertEvaluationState")
+                        .WithMany("Alerts")
+                        .HasForeignKey("AlertEvaluationStateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Domain.Entities.IncidentAssignment", "Assignment")
                         .WithMany()
                         .HasForeignKey("AssignmentId");
@@ -864,11 +919,24 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("AlertConfig");
 
+                    b.Navigation("AlertEvaluationState");
+
                     b.Navigation("Assignment");
 
                     b.Navigation("Incident");
 
                     b.Navigation("SourceRequestLog");
+                });
+
+            modelBuilder.Entity("Domain.Entities.AlertEvaluationState", b =>
+                {
+                    b.HasOne("Domain.Entities.AlertConfig", "AlertConfig")
+                        .WithMany()
+                        .HasForeignKey("AlertConfigId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AlertConfig");
                 });
 
             modelBuilder.Entity("Domain.Entities.Evidence", b =>
@@ -941,6 +1009,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("IncidentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.AlertEvaluationState", b =>
+                {
+                    b.Navigation("Alerts");
                 });
 
             modelBuilder.Entity("Domain.Entities.EvidenceCollection", b =>

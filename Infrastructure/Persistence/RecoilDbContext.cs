@@ -25,6 +25,8 @@ namespace Infrastructure.Persistence
 
         public DbSet<AlertConfig> AlertConfigs { get; set; }
 
+        public DbSet<AlertEvaluationState> AlertEvaluationStates { get; set; }
+
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<User> Users { get; set; }
 
@@ -81,6 +83,13 @@ namespace Infrastructure.Persistence
         v => JsonSerializer.Deserialize<Dictionary<string, object>>(
                  v, (JsonSerializerOptions?)null)
              ?? new Dictionary<string, object>());
+
+            modelBuilder.Entity<AlertEvaluationState>()
+                .HasIndex(x => new
+                {
+                    x.AlertConfigId,
+                    x.CorrelationKey
+                }).IsUnique();
         }
 
 

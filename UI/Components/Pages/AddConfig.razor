@@ -1,0 +1,211 @@
+﻿@page "/alert-config/add"
+
+@using Shared.DTOs
+@using Domain.Enums
+@using UI.Clients
+@inject ConfigClient _alertConfigClient
+@inject NavigationManager _navigation
+
+@rendermode InteractiveServer
+
+<PageTitle>Add Alert Configuration</PageTitle>
+
+<div class="add-config-page">
+
+    <div class="config-header">
+        <div>
+            <h2>Add Alert Configuration</h2>
+            <p>Create a new detection rule for Recoil.</p>
+        </div>
+
+        <button class="config-back-button"
+                @onclick="GoBack">
+            Back to Configurations
+        </button>
+    </div>
+
+    <div class="config-form-container">
+
+        <div class="config-section">
+            <h3>Configuration Details</h3>
+            <p class="section-description">
+                Define what Recoil should monitor and when an alert
+                should be triggered.
+            </p>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description"
+                          @bind="_description"
+                          placeholder="Describe what this configuration monitors...">
+                </textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="source">Alert Source</label>
+                <select id="source" @bind="_source">
+                    @foreach (AlertSource source in Enum.GetValues<AlertSource>())
+                    {
+                        <option value="@source">@source</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="alertValue">Alert Value</label>
+                <input id="alertValue"
+                       type="text"
+                       @bind="_alertValue"
+                       placeholder="e.g. 500" />
+                <span class="field-description">
+                    The value used when evaluating incoming monitoring events.
+                </span>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3>Evaluation Thresholds</h3>
+            <p class="section-description">
+                Configure how many consecutive failures or successes
+                are required before changing the alert state.
+            </p>
+
+            <div class="threshold-grid">
+                <div class="form-group">
+                    <label for="failureThreshold">Failure Threshold</label>
+                    <input id="failureThreshold"
+                           type="number"
+                           min="1"
+                           @bind="_failureThreshold" />
+                    <span class="field-description">
+                        Consecutive failures required to trigger an alert.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="successThreshold">Success Threshold</label>
+                    <input id="successThreshold"
+                           type="number"
+                           min="1"
+                           @bind="_successThreshold" />
+                    <span class="field-description">
+                        Consecutive successes required to resolve an alert.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3>Alert Settings</h3>
+
+            <div class="form-group">
+                <label for="severity">Severity</label>
+                <select id="severity" @bind="_severity">
+                    @foreach (Severity severity in Enum.GetValues<Severity>())
+                    {
+                        <option value="@severity">@severity</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group active-toggle">
+                <div>
+                    <label for="isActive">Configuration Active</label>
+                    <span class="field-description">
+                        Inactive configurations will not be evaluated.
+                    </span>
+                </div>
+
+                <input id="isActive"
+                       type="checkbox"
+                       @bind="_isActive" />
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(_errorMessage))
+        {
+            <div class="config-error">
+                @_errorMessage
+            </div>
+        }
+
+        <div class="config-actions">
+            <button class="config-cancel-button"
+                    @onclick="GoBack"
+                    disabled="@_isSaving">
+                Cancel
+            </button>
+
+            <button class="config-save-button"
+                    @onclick="CreateConfig"
+                    disabled="@_isSaving">
+                @(_isSaving ? "Creating..." : "Create Configuration")
+            </button>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private string _alertValue = string.Empty;
+    private int _failureThreshold = 5;
+    private int _successThreshold = 3;
+    private string? _description;
+
+    private bool _isActive = true;
+
+    private Severity _severity = Severity.Warning;
+    private AlertSource _source = AlertSource.Internal;
+
+    private bool _isSaving;
+    private string? _errorMessage;
+
+    private async Task CreateConfig()
+    {
+        if (string.IsNullOrWhiteSpace(_alertValue))
+        {
+            _errorMessage = "Alert value is required.";
+            return;
+        }
+
+        if (_failureThreshold < 1 || _successThreshold < 1)
+        {
+            _errorMessage = "Thresholds must be at least 1.";
+            return;
+        }
+
+        _isSaving = true;
+        _errorMessage = null;
+
+        try
+        {
+            var dto = new ConfigCreateDto
+            {
+                AlertValue = _alertValue,
+                FailureThreshold = _failureThreshold,
+                SuccessThreshold = _successThreshold,
+                Description = _description,
+                IsActive = _isActive,
+                Severity = _severity,
+                Source = _source
+            };
+
+            await _alertConfigClient.CreateConfigAsync(dto);
+
+            _navigation.NavigateTo("/alert-config");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        _navigation.NavigateTo("/alert-config");
+    }
+}

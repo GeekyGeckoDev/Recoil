@@ -32,11 +32,16 @@ namespace Domain.Entities
 
         public AlertSource Source { get; set; } = AlertSource.Internal;
 
-        public DateTime CreatedAt { get; set; }
+        public DateTimeOffset CreatedAt { get; set; }
 
         public DateTime ModifiedAt { get; set; }
 
+        public CorrelationStrategy CorrelationStrategy { get; set; }
 
 
+        public AlertConfig()
+        {
+            Id = new Guid();
+        }
     }
 }

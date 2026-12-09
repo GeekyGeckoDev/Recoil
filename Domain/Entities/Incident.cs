@@ -22,6 +22,8 @@ namespace Domain.Entities
         public DateTime StartDateTime { get; set; }
 
         public Severity IncidentSeverity { get; set; } = Severity.Medium;
+
+        public ServiceStatus Impact { get; set; }
         public DateTime? EndDateTime { get; set; }
 
         //Current status of the incident. This is a simple enum, not a separate entity, because the set of statuses is fixed and small.

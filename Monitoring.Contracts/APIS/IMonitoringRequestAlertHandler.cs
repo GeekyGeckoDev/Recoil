@@ -8,5 +8,6 @@ namespace Monitoring.Contracts.APIS
     public interface IMonitoringRequestAlertHandler
     {
         Task CreateHttpAlertAsync(HttpRequestMonitoringEvent monitoringEvent, CancellationToken cancellationToken);
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using Application.IServices;
+﻿using Application.IRepos;
+using Application.IServices;
 using Domain.Enums;
 using Shared.DTOs;
 using Shared.Mappers;
@@ -16,11 +17,17 @@ namespace Application.Services
 
         private readonly IAssignmentService _assignmentService;
 
-        public IncidentManager(IIncidentService incidentService, IUserGetService userGetService, IAssignmentService assignmentService)
+        private readonly IImpactChangeManager _impactChangeManager;
+
+        private readonly IUnitOfWork _unitOfWork;
+
+        public IncidentManager(IIncidentService incidentService, IUserGetService userGetService, IAssignmentService assignmentService,IImpactChangeManager impactChangeManager ,IUnitOfWork unitOfWork)
         {
             _incidentService = incidentService;
             _userGetService = userGetService;
             _assignmentService = assignmentService;
+            _impactChangeManager = impactChangeManager;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<IncidentInfoDto> GetIncidentByIdAsync (Guid incidentId)
@@ -107,21 +114,41 @@ namespace Application.Services
             return incidents;
         }
 
-        public async Task UpdateIncidentAsync (Guid modifyerId, IncidentUpdateDto dto)
+        public async Task UpdateIncidentAsync (Guid modifyerId, IncidentUpdateDto dto, CancellationToken cancellationToken)
         {
-            var modifyer = await _userGetService.GetUserByIdAsync(modifyerId);
-
-            if(modifyer.Role != Role.Administrator && modifyer.Role != Role.SecurityAnalyst && modifyer.Role != Role.IncidentResponder || modifyer == null)
+            await _unitOfWork.ExecuteAsync(async () =>
             {
-                throw new UnauthorizedAccessException("User does not have permission to update incidents.");
-            }
 
-            if (dto.Status == IncidentStatus.Resolved)
-            {
-                dto.ResolvedAt = DateTime.UtcNow;
-            }
+                var modifyer = await _userGetService.GetUserByIdAsync(modifyerId);
 
-            await _incidentService.UpdateIncidentAsync(IncidentMapper.ToIncidentEntity(dto));
+                if (modifyer == null ||
+                 (modifyer.Role != Role.Administrator &&
+                  modifyer.Role != Role.SecurityAnalyst &&
+                  modifyer.Role != Role.IncidentResponder))
+                            {
+                                throw new UnauthorizedAccessException(
+                                    "User does not have permission to update incidents.");
+                }
+
+                var incident = await _incidentService.GetIncidentByIdAsync(dto.Id);
+
+                if (dto.ImpactChanges != null && dto.ImpactChanges.Count > 0)
+                {
+                    foreach (var impactChangeDto in dto.ImpactChanges)
+                    {
+                        await _impactChangeManager.CreateImpactChangeAsync(modifyerId, impactChangeDto, incident.Impact);
+
+                        incident.Impact = impactChangeDto.NewImpact;
+                    }
+
+                    
+                }
+
+                IncidentMapper.UpdateIncidentEntity(incident, dto);
+                await _incidentService.UpdateIncidentAsync(incident);
+
+
+            }, cancellationToken);
 
 
         }

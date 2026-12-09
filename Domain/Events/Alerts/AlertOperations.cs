@@ -12,7 +12,7 @@ namespace Domain.Events.Alerts
         {
             return new Alert(
                 alert.AlertConfigId,
-                alert.ImpactAtFireTime,
+                alert.ServiceStatusAtFireTime,
                 alert.Message,
                 alert.MessageFingerprint,
                 alert.FiredAt,

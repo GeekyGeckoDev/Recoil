@@ -33,6 +33,7 @@ namespace Application.Common.Events.EventHandlers
                 Description = alert.Message,
                 Source = alert.Source.ToString(),
                 StartDateTime = alert.FiredAt.UtcDateTime,
+                Impact = alert.ServiceStatusAtFireTime,
                 Status = IncidentStatus.Investigating
             };
 

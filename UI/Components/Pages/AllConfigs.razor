@@ -1,0 +1,147 @@
+﻿@page "/alert-config"
+
+@using Domain.Enums
+@using Shared.DTOs
+@using UI.Clients
+
+@inject ConfigClient _alertConfigClient
+@inject NavigationManager _navigation
+
+@rendermode InteractiveServer
+
+<PageTitle>Alert Configurations</PageTitle>
+
+<div class="config-overview-page">
+
+    <div class="config-overview-header">
+        <div>
+            <h2>All Alert Configurations</h2>
+            <p>Manage the detection rules used by Recoil.</p>
+        </div>
+
+        <button class="config-add-button" @onclick="AddConfig">
+            <span>+</span> Add
+        </button>
+    </div>
+
+    @if (_isLoading)
+    {
+        <div class="config-loading">
+            Loading alert configurations...
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <div class="config-error">
+            @_errorMessage
+        </div>
+    }
+    else if (_configs.Count == 0)
+    {
+        <div class="config-empty">
+            <h3>No Alert Configurations</h3>
+            <p>There are currently no detection rules configured.</p>
+
+            <button class="config-add-button" @onclick="AddConfig">
+                Add First Configuration
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="config-table-container">
+            <table class="config-table">
+                <thead>
+                    <tr>
+                        <th>Alert Value</th>
+                        <th>Failure Threshold</th>
+                        <th>Success Threshold</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var config in _configs)
+                    {
+                        <tr>
+                            <td class="alert-value">
+                                @config.AlertValue
+                            </td>
+
+                            <td>@config.FailureThreshold</td>
+
+                            <td>@config.SuccessThreshold</td>
+
+                            <td>
+                                <span class="severity-badge @GetSeverityClass(config.Severity)">
+                                    @config.Severity
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status-badge @(config.IsActive ? "status-active" : "status-inactive")">
+                                    @(config.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="config-table-footer">
+            Showing @_configs.Count configuration(s)
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<ConfigTableViewDto> _configs = [];
+
+    private bool _isLoading = true;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadConfigs();
+    }
+
+    private async Task LoadConfigs()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            _configs = await _alertConfigClient.GetAllConfigsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void AddConfig()
+    {
+        _navigation.NavigateTo("/alert-config/add");
+    }
+
+    private static string GetSeverityClass(Severity severity)
+    {
+        return severity switch
+        {
+            Severity.Warning => "severity-warning",
+            Severity.Low => "severity-low",
+            Severity.Medium => "severity-medium",
+            Severity.High => "severity-high",
+            Severity.Critical => "severity-critical",
+            _ => string.Empty
+        };
+    }
+}

@@ -28,5 +28,10 @@ namespace Monitoring.Contracts.APIS
 
             response.EnsureSuccessStatusCode();
         }
+
+        public async Task ProcessHttpEventAsync(HttpRequestMonitoringEvent monitoringEvent, CancellationToken cancellationToken)
+        {
+
+        }
     }
 }

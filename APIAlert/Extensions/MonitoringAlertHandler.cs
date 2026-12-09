@@ -21,7 +21,7 @@ namespace APIAlert.Extensions
         {
             var request = new CreateAlertRequest
             {
-                ImpactAtFireTime = IncidentImpact.Low,
+                ImpactAtFireTime = ServiceStatus.Low,
                 Message = $"HTTP 400 detected: {monitoringEvent.Method} {monitoringEvent.Path}",
                 MessageFingerprint = $"{monitoringEvent.Method}:{monitoringEvent.Path}:400",
                 FiredAt = monitoringEvent.StartTime,
@@ -31,7 +31,10 @@ namespace APIAlert.Extensions
 
             await _alert.NotifyAlertAsync(monitoringEvent, cancellationToken, alertId);
 
+        }
 
+        public async Task ProcessHttpEventAsync(HttpRequestMonitoringEvent monitoringEvent, CancellationToken cancellationToken)
+        {
 
         }
     }

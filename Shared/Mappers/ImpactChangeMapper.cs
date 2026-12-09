@@ -32,5 +32,16 @@ namespace Shared.Mappers
             }
             return dtos;
         }
+
+        public static IncidentImpactChange ToEntity(ImpactChangeCreateDto dto)
+        {
+            return new IncidentImpactChange
+            {
+                IncidentId = dto.IncidentId,
+                NewImpact = dto.NewImpact,
+                Impact = dto.NewImpact, // Assuming the new impact is the current impact
+                ModifiedAt = DateTime.UtcNow
+            };
+        }
     }
 }
