@@ -1,0 +1,138 @@
+.playbook-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-section {
+    background: var(--recoil-surface);
+    border: 1px solid var(--recoil-border);
+    border-radius: 8px;
+    padding: 24px;
+}
+
+    .form-section h4 {
+        color: var(--recoil-text);
+        margin-bottom: 20px;
+    }
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+    .form-group label {
+        color: var(--recoil-text-muted);
+    }
+
+.form-control {
+    background: var(--recoil-background);
+    border: 1px solid var(--recoil-border);
+    border-radius: 5px;
+    color: var(--recoil-text);
+    padding: 10px 12px;
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+    .checkbox-group label {
+        margin: 0;
+    }
+
+.section-header,
+.step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+    .section-header p {
+        color: var(--recoil-text-muted);
+    }
+
+.step-card {
+    border: 1px solid var(--recoil-purple-border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.step-header {
+    margin-bottom: 20px;
+}
+
+    .step-header h5 {
+        color: var(--recoil-text);
+    }
+
+.checklist-section {
+    border-top: 1px solid var(--recoil-border);
+    padding-top: 16px;
+    margin-top: 16px;
+}
+
+.checklist-item,
+.checklist-add {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+    .checklist-item span {
+        color: var(--recoil-text);
+    }
+
+    .checklist-add .form-control {
+        flex: 1;
+    }
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+    border: none;
+    border-radius: 5px;
+    padding: 9px 16px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--recoil-purple);
+    color: var(--recoil-text);
+}
+
+.btn-secondary {
+    background: var(--recoil-purple-hover);
+    color: var(--recoil-text);
+}
+
+.btn-danger {
+    background: #713b43;
+    color: white;
+}
+
+.empty-state {
+    color: var(--recoil-text-muted);
+    padding: 20px;
+    text-align: center;
+}

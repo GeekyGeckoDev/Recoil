@@ -18,6 +18,7 @@
     <ProjectReference Include="..\Domain\Domain.csproj" />
     <ProjectReference Include="..\Monitoring.Contracts\Monitoring.Contracts.csproj" />
     <ProjectReference Include="..\Monitoring.Domain\Monitoring.Domain.csproj" />
+    <ProjectReference Include="..\Monitoring.SDK\Monitoring.SDK.csproj" />
   </ItemGroup>
 
 </Project>

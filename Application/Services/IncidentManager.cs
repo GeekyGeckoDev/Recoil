@@ -39,6 +39,7 @@ namespace Application.Services
             foreach (var assignment in incidentDto.Assignments)
             {
                 var user = await _userGetService.GetUserByIdAsync(assignment.EmployeeId);
+
                 if (user != null)
                 {
                     assignment.EmployeeName = user.FirstName + " " + user.LastName;

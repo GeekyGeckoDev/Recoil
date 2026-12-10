@@ -26,5 +26,10 @@ namespace Domain.Entities
         public Guid CreatedBy { get; set; }
 
         public Guid ModifiedBy { get; set; }
+
+        public Playbook()
+        {
+            Id = new Guid();
+        }
     }
 }

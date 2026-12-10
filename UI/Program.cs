@@ -39,6 +39,8 @@ builder.Services.AddTransient<AuthHeaderHandler>();
 builder.Services.AddScoped<MonitoringHubClient>();
 builder.Services.AddScoped<AlertHubClient>();
 
+
+
 //Bases fpr authHandler
 
 var userBase = builder.Configuration["ApiSettings:UserBaseUrl"];
@@ -46,6 +48,8 @@ var userBase = builder.Configuration["ApiSettings:UserBaseUrl"];
 var incidentBase = builder.Configuration["Incident:IncidentUrl"];
 
 var configBase = builder.Configuration["Alerting:ConfigUrl"];
+
+var sharedBase = builder.Configuration["Shared:SharedUrl"];
 
 builder.Services.AddHttpClient<AuthClient>(c =>
 {
@@ -84,6 +88,11 @@ builder.Services.AddHttpClient<ConfigClient>(c =>
 })
     .AddHttpMessageHandler<AuthHeaderHandler>();
 
+builder.Services.AddHttpClient<PlaybookClient>(c =>
+{
+    c.BaseAddress = new Uri(sharedBase!);
+})
+    .AddHttpMessageHandler<AuthHeaderHandler>();
 
 
 //

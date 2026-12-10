@@ -1,0 +1,258 @@
+﻿@page "/playbooks/add"
+
+@using Domain.Enums
+@using Microsoft.AspNetCore.Components.Forms
+@using Shared.DTOs
+
+<h3>Create Playbook</h3>
+
+<EditForm Model="_playbook" OnValidSubmit="CreatePlaybook">
+    <DataAnnotationsValidator />
+
+    <div class="playbook-form">
+
+        <section class="form-section">
+            <h4>General Information</h4>
+
+            <div class="form-group">
+                <label>Title</label>
+                <InputText @bind-Value="_playbook.Title"
+                           class="form-control"
+                           placeholder="Enter playbook title" />
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <InputTextArea @bind-Value="_playbook.Description"
+                               class="form-control"
+                               rows="4"
+                               placeholder="Describe the purpose of this playbook" />
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Incident Category</label>
+
+                    <InputSelect @bind-Value="_playbook.IncidentCategory"
+                                 class="form-control">
+                        @foreach (var category in Enum.GetValues<IncidentCategory>())
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="form-group">
+                    <label>Minimum Severity</label>
+
+                    <InputSelect @bind-Value="_playbook.MinimumSeverity"
+                                 class="form-control">
+                        @foreach (var severity in Enum.GetValues<Severity>())
+                        {
+                            <option value="@severity">@severity</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <InputCheckbox @bind-Value="_playbook.isActive" />
+                <label>Active</label>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="section-header">
+                <div>
+                    <h4>Playbook Steps</h4>
+                    <p>Define the actions required during incident response.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-secondary"
+                        @onclick="AddStep">
+                    + Add Step
+                </button>
+            </div>
+
+            @if (_steps.Count == 0)
+            {
+                <div class="empty-state">
+                    No steps have been added yet.
+                </div>
+            }
+
+            @foreach (var step in _steps)
+            {
+                <div class="step-card" @key="step">
+
+                    <div class="step-header">
+                        <h5>Step @step.Order</h5>
+
+                        <button type="button"
+                                class="btn-danger"
+                                @onclick="() => RemoveStep(step)">
+                            Remove
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Title</label>
+
+                        <InputText @bind-Value="step.Title"
+                                   class="form-control"
+                                   placeholder="Step title" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+
+                        <InputTextArea @bind-Value="step.Description"
+                                       class="form-control"
+                                       rows="3"
+                                       placeholder="Describe what needs to be done" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phase</label>
+
+                        <InputSelect @bind-Value="step.Phase"
+                                     class="form-control">
+                            @foreach (var phase in Enum.GetValues<PlaybookPhase>())
+                            {
+                                <option value="@phase">@phase</option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <InputCheckbox @bind-Value="step.IsRequired" />
+                        <label>Required step</label>
+                    </div>
+
+                    <div class="checklist-section">
+                        <h6>Checklist Items</h6>
+
+                        @foreach (var item in step.ChecklistItems.Select((value, index) => new { value, index }).ToList())
+                        {
+                            <div class="checklist-item" @key="item.index">
+                                <span>@item.value</span>
+
+                                <button type="button"
+                                        class="btn-danger"
+                                        @onclick="() => RemoveChecklistItem(step, item.index)">
+                                    Remove
+                                </button>
+                            </div>
+                        }
+
+                        <div class="checklist-add">
+                            <InputText @bind-Value="step.NewChecklistItem"
+                                       class="form-control"
+                                       placeholder="New checklist item" />
+
+                            <button type="button"
+                                    class="btn-secondary"
+                                    @onclick="() => AddChecklistItem(step)">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            }
+        </section>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                Create Playbook
+            </button>
+        </div>
+
+    </div>
+</EditForm>
+
+@code {
+
+    private PlaybookCreateDto _playbook = new()
+    {
+        Title = string.Empty,
+        Description = string.Empty,
+        Steps = [],
+        isActive = true
+    };
+
+    private List<PlaybookStepFormModel> _steps = [];
+
+    private void AddStep()
+    {
+        _steps.Add(new PlaybookStepFormModel
+        {
+            Order = _steps.Count + 1,
+            Title = string.Empty,
+            Description = string.Empty,
+            IsRequired = true
+        });
+    }
+
+    private void RemoveStep(PlaybookStepFormModel step)
+    {
+        _steps.Remove(step);
+
+        // Keep step ordering sequential.
+        for (int i = 0; i < _steps.Count; i++)
+        {
+            _steps[i].Order = i + 1;
+        }
+    }
+
+    private void AddChecklistItem(PlaybookStepFormModel step)
+    {
+        if (string.IsNullOrWhiteSpace(step.NewChecklistItem))
+            return;
+
+        step.ChecklistItems.Add(step.NewChecklistItem.Trim());
+
+        step.NewChecklistItem = string.Empty;
+    }
+
+    private void RemoveChecklistItem(
+        PlaybookStepFormModel step,
+        int index)
+    {
+        step.ChecklistItems.RemoveAt(index);
+    }
+
+    private async Task CreatePlaybook()
+    {
+        _playbook.Steps = _steps.Select(step => new PlaybookStepCreateDto
+        {
+            Order = step.Order,
+            Title = step.Title,
+            Description = step.Description,
+            Phase = step.Phase,
+            IsRequired = step.IsRequired,
+            ChecklistItems = step.ChecklistItems
+        }).ToList();
+
+        // Send the complete DTO through your client here.
+        // await PlaybookClient.CreatePlaybookAsync(_playbook);
+    }
+
+    private class PlaybookStepFormModel
+    {
+        public int Order { get; set; }
+
+        public string Title { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public PlaybookPhase Phase { get; set; }
+
+        public bool IsRequired { get; set; }
+
+        public List<string> ChecklistItems { get; set; } = [];
+
+        public string NewChecklistItem { get; set; } = string.Empty;
+    }
+}

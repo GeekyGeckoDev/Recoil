@@ -59,6 +59,12 @@ builder.Services.AddScoped<IAlertManager, AlertManager>();
 builder.Services.AddScoped<IUserGetRepository, UserGetRepository>();
 builder.Services.AddScoped<IUserGetService, UserGetService>();
 
+builder.Services.AddScoped<IPlaybookRepository, PlaybookRepository>();
+builder.Services.AddScoped<IPlaybookStepRepository, PlaybookStepRepository>();
+builder.Services.AddScoped<IPlaybookService, PlaybookService>();
+builder.Services.AddScoped<IPlaybookStepService, PlaybookStepService>();
+builder.Services.AddScoped<IPlaybookManager, PlaybookManager>();
+
 builder.Services.AddScoped<IAlertService, AlertService>();
 
 builder.Services.AddScoped<
