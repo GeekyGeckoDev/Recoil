@@ -5,6 +5,7 @@
   <Project Path="APIMonitoring/APIMonitoring.csproj" Id="c823c3f1-83d8-4d0c-81a9-a2529bdaabd9" />
   <Project Path="APIShared/APIShared.csproj" />
   <Project Path="Application/Application.csproj" />
+  <Project Path="ApplicationLoggerDemo/ApplicationLoggerDemo.csproj" Id="6d121aff-d81b-4bd5-8f90-00c590708ac0" />
   <Project Path="Domain/Domain.csproj" />
   <Project Path="Infrastructure/Infrastructure.csproj" />
   <Project Path="Monitoring.Application/Monitoring.Application.csproj" Id="aab90e93-8c6c-4154-a6e7-498505920f78" />

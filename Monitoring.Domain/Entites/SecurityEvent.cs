@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Domain.Entities.Monitoring
+namespace Monitoring.Domain.Entites
 {
     public class SecurityEvent : Entity
     {

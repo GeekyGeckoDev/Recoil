@@ -22,7 +22,7 @@ namespace Infrastructure.Repositories
             await _context.AlertConfigs.AddAsync(config);
         }
 
-        public async Task<AlertConfig> GetConfigByAlertValueAsync (string alertValue)
+        public async Task<AlertConfig> GetConfigByAlertValueAsync (int alertValue)
         {
             return _context.AlertConfigs
                 .Where(ac => ac.AlertValue == alertValue)

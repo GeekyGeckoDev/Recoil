@@ -1,14 +1,13 @@
 ﻿using Application.AuthApp;
-using Application.AuthApp.AuthMessages;
 using Application.IServices;
 using Application.UserSessionApp;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.DTOs.EmployeeDTOs;
+using Shared.DTOs.UserDTOs;
 using System.Security.Claims;
 
-namespace APIAuthentication.Controllers
+namespace APIUser.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

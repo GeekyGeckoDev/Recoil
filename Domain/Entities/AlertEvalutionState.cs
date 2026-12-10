@@ -18,12 +18,12 @@ namespace Domain.Entities
         public int ConsecutiveFailures { get; set; }
         public int ConsecutiveSuccesses { get; set; }
 
-        public DateTime WindowStartedAt { get; set; }
-        public DateTime LastEvaluatedAt { get; set; }
+        public DateTimeOffset WindowStartedAt { get; set; }
+        public DateTimeOffset LastEvaluatedAt { get; set; }
 
         public bool IsTriggered { get; set; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateTimeOffset CreatedAt { get; set; }
         public DateTime ModifiedAt { get; set; }
 
         public ICollection<Alert> Alerts { get; set; } = [];

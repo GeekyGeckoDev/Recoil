@@ -1,6 +1,8 @@
 ﻿using Application.IServices;
 using Domain.Entities;
+using Monitoring.Contracts.Events;
 using Shared.DTOs;
+using Shared.DTOs.Requests;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,9 +13,12 @@ namespace Application.Services
     {
         private readonly IAlertService _alertService;
 
-        public AlertManager(IAlertService alertService)
+        private readonly IConfigService _configService;
+
+        public AlertManager(IAlertService alertService, IConfigService configService)
         {
             _alertService = alertService;
+            _configService = configService;
         }
 
         public async Task UpdateAlertAsync (AlertDto dto, Guid alertId)
@@ -25,6 +30,16 @@ namespace Application.Services
    
 
             await _alertService.UpdateAlertAsync(alert);
+        }
+
+        public async Task<Guid> CreateAlertAsync (int responseStatus, CreateAlertRequest request, CancellationToken cancellation)
+        {
+            var config = await _configService.GetConfigByAlertValueAsync(responseStatus);
+
+            request.AlertConfigId = config.Id;
+
+            return await _alertService.CreateAlertAsync(request, cancellation);
+
         }
     }
 }

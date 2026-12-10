@@ -1,9 +1,8 @@
-﻿
-using Domain.Enums;
-using Domain.Events;
+﻿using Domain.Events;
 using Monitoring.Application.IServices;
 using Monitoring.Contracts.APIS;
 using Monitoring.Contracts.Events;
+using Monitoring.Domain.Enums;
 using Shared.DTOs.Requests;
 
 namespace APIMonitoring.Extensions

@@ -9,7 +9,6 @@ using Infrastructure;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Monitoring.API.Extensions;
 using Monitoring.Application.IRepos;
 using Monitoring.Contracts.APIS;
 

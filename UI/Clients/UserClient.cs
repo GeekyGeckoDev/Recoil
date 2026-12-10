@@ -1,4 +1,4 @@
-﻿using Shared.DTOs.EmployeeDTOs;
+﻿using Shared.DTOs.UserDTOs;
 
 namespace UI.Clients
 {

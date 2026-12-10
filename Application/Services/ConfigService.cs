@@ -21,7 +21,7 @@ namespace Application.Services
             await _configRepository.CreateConfigAsync(config);
         }
 
-        public async Task<AlertConfig> GetConfigByAlertValueAsync (string alertValue)
+        public async Task<AlertConfig> GetConfigByAlertValueAsync (int alertValue)
         {
             return await _configRepository.GetConfigByAlertValueAsync(alertValue);
         }

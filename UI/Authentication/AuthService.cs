@@ -1,5 +1,5 @@
 ﻿using Domain.Enums;
-using Shared.DTOs.EmployeeDTOs;
+using Shared.DTOs.UserDTOs;
 using System.Security.Claims;
 
 namespace UI.Authentication

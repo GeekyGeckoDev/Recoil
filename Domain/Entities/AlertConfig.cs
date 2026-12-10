@@ -15,7 +15,7 @@ namespace Domain.Entities
         public AlertComparison Comparison { get; set; } = AlertComparison.Equal;
 
         //The value compared against the alerting source's value to determine if an alert should be triggered.
-        public string AlertValue { get; set; }
+        public int AlertValue { get; set; }
 
         //The number of consecutive failures before an alert is triggered.
 

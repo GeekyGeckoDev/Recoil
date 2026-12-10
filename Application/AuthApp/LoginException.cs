@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.AuthApp.Exceptions
+namespace Application.AuthApp
 {
     public class LoginException : Exception
     {

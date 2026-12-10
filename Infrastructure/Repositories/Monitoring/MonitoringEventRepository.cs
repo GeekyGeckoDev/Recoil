@@ -1,12 +1,12 @@
 ﻿using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Monitoring.Application.Interfaces.Repositories;
+using Monitoring.Application.IRepos;
 using Monitoring.Domain.Entites;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Recoil.Infrastructure.Repositories.Monitoring
+namespace Infrastructure.Repositories.Monitoring
 {
     public class MonitoringEventRepository : IMonitoringEventRepository
     {

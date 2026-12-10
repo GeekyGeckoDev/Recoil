@@ -1,57 +1,73 @@
 ﻿using Application.IRepos;
 using Application.IServices;
 using Domain.Entities;
+using Monitoring.Contracts.Events;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Application.Services
 {
-    public class EvaluateStateManager
+    public class EvaluateStateManager : IEvaluateStateManager
     {
 
         private readonly IEvaluationStateService _evaluationStateService;
 
+        private readonly IEvaluationValidator _validator;
+
         private readonly IUnitOfWork _unitOfWork;
 
-        public EvaluateStateManager (IEvaluationStateService evaluationStateService, IUnitOfWork unitOfWork)
+        public EvaluateStateManager (IEvaluationStateService evaluationStateService,IEvaluationValidator validator, IUnitOfWork unitOfWork)
         {
             _evaluationStateService = evaluationStateService;
+            _validator = validator;
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AlertEvaluationState> GetOrCreateEvaluationStateAsync (Guid configId, string correlationKey, DateTime eventTime, CancellationToken cancellationToken)
+        public async Task<bool> GetOrCreateEvaluationStateAsync(
+      AlertConfig config,
+      string correlationKey,
+      DateTimeOffset eventTime, HttpRequestMonitoringEvent monitoringEvent,
+      CancellationToken cancellationToken)
         {
-            var state = await _evaluationStateService.GetByConfigAndCorrelationKeyAsync(configId, correlationKey);
-
-            if (state != null)
-                return state;
+            bool thresholdReached = false;
 
             await _unitOfWork.ExecuteAsync(async () =>
             {
+                var state = await _evaluationStateService
+                    .GetByConfigAndCorrelationKeyAsync(
+                        config.Id,
+                        correlationKey);
 
-                state = new AlertEvaluationState
-            {
-                Id = Guid.NewGuid(),
-                AlertConfigId = configId,
-                CorrelationKey = correlationKey,
-                ConsecutiveFailures = 0,
-                ConsecutiveSuccesses = 0,
-                WindowStartedAt = eventTime,
-                LastEvaluatedAt = eventTime,
-                IsTriggered = false,
-                CreatedAt = DateTime.UtcNow,
-                ModifiedAt = DateTime.UtcNow
-            };
+                if (state == null)
+                {
+                    state = new AlertEvaluationState
+                    {
+                        Id = Guid.NewGuid(),
+                        AlertConfigId = config.Id,
+                        CorrelationKey = correlationKey,
+                        ConsecutiveFailures = 0,
+                        ConsecutiveSuccesses = 0,
+                        WindowStartedAt = eventTime.UtcDateTime,
+                        LastEvaluatedAt = eventTime.UtcDateTime,
+                        IsTriggered = false,
+                        CreatedAt = DateTime.UtcNow,
+                        ModifiedAt = DateTime.UtcNow
+                    };
 
-            await _evaluationStateService.CreateEvaluationStateAsync(state);
+                    await _evaluationStateService
+                        .CreateEvaluationStateAsync(state);
+                }
 
-          
+                thresholdReached = _validator.EvaluateThreshold(
+                    state,
+                    config, monitoringEvent);
+
+                await _evaluationStateService.UpdateEvaluationStateAsync(state);
+
             }, cancellationToken);
 
-            return state;
-
-
+            return thresholdReached;
         }
     }
 }

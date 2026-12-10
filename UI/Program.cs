@@ -5,7 +5,6 @@ using UI.Authentication;
 using UI.Clients;
 using UI.Components;
 using UI.Exstensions;
-using UI.API.Clients;
 
 var builder = WebApplication.CreateBuilder(args);
 

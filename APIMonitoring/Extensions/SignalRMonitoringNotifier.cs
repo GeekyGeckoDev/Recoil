@@ -4,7 +4,7 @@ using Monitoring.Application.IServices;
 using Monitoring.Contracts.Events;
 using Monitoring.Domain.Entites;
 
-namespace Monitoring.Application.Services
+namespace APIMonitoring.Extensions
 {
     public class SignalRMonitoringNotifier : IMonitoringNotifier
     {

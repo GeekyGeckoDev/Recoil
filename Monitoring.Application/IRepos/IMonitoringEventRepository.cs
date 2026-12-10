@@ -1,7 +1,6 @@
-﻿
-using Monitoring.Domain.Entites;
+﻿using Monitoring.Domain.Entites;
 
-namespace Monitoring.Application.Interfaces.Repositories
+namespace Monitoring.Application.IRepos
 {
     public interface IMonitoringEventRepository
     {

@@ -6,7 +6,7 @@ using Monitoring.Contracts.Events;
 using Monitoring.Domain.Entites;
 using Shared.Mappers;
 
-namespace Monitoring.API.Controllers
+namespace APIMonitoring.Controllers
 {
     [ApiController]
     [Route("api/monitoring/events")]

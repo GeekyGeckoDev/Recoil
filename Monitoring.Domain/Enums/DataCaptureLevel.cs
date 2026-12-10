@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Domain.Enums
+namespace Monitoring.Domain.Enums
 {
     public enum DataCaptureLevel
     {

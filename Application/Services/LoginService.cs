@@ -1,9 +1,8 @@
 ﻿using Application.AuthApp;
-using Application.AuthApp.Exceptions;
 using Application.IRepos;
 using Application.IServices;
 using Shared.Dtos.Responses;
-using Shared.DTOs.EmployeeDTOs;
+using Shared.DTOs.UserDTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;

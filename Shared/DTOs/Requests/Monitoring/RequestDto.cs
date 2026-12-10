@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Monitoring.Domain.Entites
+namespace Shared.DTOs.Requests.Monitoring
 {
     public class RequestDto
     {

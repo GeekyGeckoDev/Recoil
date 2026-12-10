@@ -12,7 +12,7 @@ namespace Shared.DTOs
 
     public class ConfigCreateDto
     {
-        public string AlertValue { get; set; }
+        public int AlertValue { get; set; }
 
         public int FailureThreshold { get; set; }
 
@@ -31,7 +31,7 @@ namespace Shared.DTOs
     public class ConfigTableViewDto
     {
         public Guid Id { get; set; }
-        public string AlertValue { get; set; }
+        public int AlertValue { get; set; }
 
         public int FailureThreshold { get; set; }
 

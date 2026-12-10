@@ -4,9 +4,8 @@ using System.Text;
 
 namespace Monitoring.Domain.Entites
 {
-    public class ApplicationLog
+    public class ApplicationLog : MonitoringEventRecord
     {
-        public int Id { get; set; }
         public string EventId { get; set; } = string.Empty;
         public string Message { get; set; }
         public DateTime Timestamp { get; set; }
@@ -14,5 +13,6 @@ namespace Monitoring.Domain.Entites
         public string CallingMethod { get; set; }
         public int LineNumber { get; set; }
         public string LogLevel { get; set; }
+        public int SourceEventId { get; set; }
     }
 }

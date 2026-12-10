@@ -1,5 +1,4 @@
 ﻿using Application.IRepos;
-using Monitoring.Application.Interfaces.Repositories;
 using Monitoring.Application.IRepos;
 using Monitoring.Application.IServices;
 using Monitoring.Domain.Entites;

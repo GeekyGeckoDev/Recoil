@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
-namespace Shared.DTOs.EmployeeDTOs
+namespace Shared.DTOs.UserDTOs
 {
     public class LoginDto
     {

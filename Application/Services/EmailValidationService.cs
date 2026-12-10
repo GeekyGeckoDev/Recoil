@@ -2,7 +2,7 @@
 using Application.IServices;
 using Domain.DomainRules;
 using Domain.DomainRules.EmployeeRules;
-using Shared.DTOs.EmployeeDTOs;
+using Shared.DTOs.UserDTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;

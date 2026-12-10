@@ -31,6 +31,15 @@ namespace Monitoring.Contracts.APIS
 
         public async Task ProcessHttpEventAsync(HttpRequestMonitoringEvent monitoringEvent, CancellationToken cancellationToken)
         {
+            var response = await _httpClient.PostAsJsonAsync(
+                "api/monitoring-alerts/process",
+                monitoringEvent, 
+                cancellationToken);
+
+
+            Console.WriteLine($"{response}");
+
+            response.EnsureSuccessStatusCode();
 
         }
     }

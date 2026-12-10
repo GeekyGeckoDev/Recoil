@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Shared.DTOs.EmployeeDTOs
+namespace Shared.DTOs.UserDTOs
 {
     public class UserMeDto
     {

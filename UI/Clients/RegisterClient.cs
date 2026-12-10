@@ -1,7 +1,6 @@
-﻿
-using Shared.DTOs.EmployeeDTOs;
+﻿using Shared.DTOs.UserDTOs;
 
-namespace UI.API.Clients
+namespace UI.Clients
 {
     public class RegisterClient
     {

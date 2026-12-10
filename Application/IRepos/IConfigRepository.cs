@@ -9,7 +9,7 @@ namespace Application.IRepos
     {
         Task CreateConfigAsync(AlertConfig config);
 
-        Task<AlertConfig> GetConfigByAlertValueAsync(string alertValue);
+        Task<AlertConfig> GetConfigByAlertValueAsync(int alertValue);
 
         Task<List<AlertConfig>> GetAllConfigsAsync();
 

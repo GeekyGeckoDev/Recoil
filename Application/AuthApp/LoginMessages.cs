@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.AuthApp.AuthMessages
+namespace Application.AuthApp
 {
     public class LoginMessages
     {

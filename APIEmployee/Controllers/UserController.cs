@@ -2,10 +2,10 @@
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared.DTOs.EmployeeDTOs;
+using Shared.DTOs.UserDTOs;
 using System.Security.Claims;
 
-namespace APIAuthentication.Controllers
+namespace APIUser.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

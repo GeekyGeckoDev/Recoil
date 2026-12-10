@@ -10,8 +10,6 @@ namespace Shared.Mappers
         {
             return new MonitoringEventRecord
             {
-                Id = Guid.NewGuid(),
-                ExternalEventId = Guid.NewGuid(),
                 EventType = nameof(ApplicationLog),
                 OcurredAt = new DateTimeOffset(
                     applicationLog.Timestamp,

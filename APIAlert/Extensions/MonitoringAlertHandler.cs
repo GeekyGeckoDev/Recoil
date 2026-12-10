@@ -8,13 +8,19 @@ namespace APIAlert.Extensions
 {
     public class MonitoringAlertHandler : IMonitoringAlertHandler
     {
-        private readonly IAlertService _service;
+        private readonly IAlertManager _alertManager;
+
+        private readonly IEvaluateStateManager _stateManager;
+
+        private readonly IConfigService _configService;
 
         private readonly ISignalRMonitoringAlert _alert;
 
-        public MonitoringAlertHandler(IAlertService service, ISignalRMonitoringAlert alert)
+        public MonitoringAlertHandler(IAlertManager alertManager,IEvaluateStateManager stateManager,IConfigService configService, ISignalRMonitoringAlert alert)
         {
-            _service = service;
+            _alertManager = alertManager;
+            _stateManager = stateManager;
+            _configService = configService;
             _alert = alert;
         }
         public async Task CreateHttpAlertAsync(HttpRequestMonitoringEvent monitoringEvent, CancellationToken cancellationToken)
@@ -27,7 +33,10 @@ namespace APIAlert.Extensions
                 FiredAt = monitoringEvent.StartTime,
                 Source = AlertSource.Internal
             };
-            Guid alertId = await _service.CreateAlertAsync(request, cancellationToken);
+
+        
+
+            Guid alertId = await _alertManager.CreateAlertAsync(monitoringEvent.ResponseStatus, request, cancellationToken);
 
             await _alert.NotifyAlertAsync(monitoringEvent, cancellationToken, alertId);
 
@@ -35,6 +44,11 @@ namespace APIAlert.Extensions
 
         public async Task ProcessHttpEventAsync(HttpRequestMonitoringEvent monitoringEvent, CancellationToken cancellationToken)
         {
+            var config = await _configService.GetConfigByAlertValueAsync(monitoringEvent.ResponseStatus);
+
+            await _stateManager.GetOrCreateEvaluationStateAsync(config, config.CorrelationStrategy.ToString(), monitoringEvent.StartTime, monitoringEvent, cancellationToken);
+
+
 
         }
     }
