@@ -16,14 +16,14 @@ namespace Application.Services
             _incidentRepository = incidentRepository;
         }
 
-        public async Task<Incident> GetIncidentFromAlert (Guid alertId, CancellationToken cancellationToken)
-        {
-            return await _incidentRepository.GetIncidentFromAlertAsync(alertId, cancellationToken);
-        }
-
         public async Task<List<Incident>> GetAllIncidentsAsync ()
         {
             return await _incidentRepository.GetAllIncidentsAsync();
+        }
+
+        public async Task<Incident?> GetByAlertTraceId (string traceId)
+        {
+           return await _incidentRepository.GetByAlertTraceId(traceId);
         }
 
         public async Task<Incident> GetIncidentByIdAsync (Guid incidentId)
@@ -35,6 +35,11 @@ namespace Application.Services
         public async Task UpdateIncidentAsync(Incident incident)
         {
             await _incidentRepository.UpdateIncidentAsync(incident);
+        }
+
+        public async Task<Incident> GetByAlertId (Guid alertId)
+        {
+           return await _incidentRepository.GetByAlertId(alertId);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Shared.DTOs;
+﻿using Domain.Entities;
+using Shared.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,5 +15,7 @@ namespace Application.IServices
         Task<List<IncidentTableviewDto>> GetIncidentsRoleBaseAsync(Guid userId);
 
         Task UpdateIncidentAsync(Guid modifyerId, IncidentUpdateDto dto, CancellationToken cancellationToken);
+
+        Task<Incident> GetByAlertIdAsync(Guid alertId);
     }
 }

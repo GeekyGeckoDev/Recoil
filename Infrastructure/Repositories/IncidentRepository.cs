@@ -32,16 +32,19 @@ namespace Infrastructure.Repositories
             return await _context.Incidents.FindAsync(id);
         }
 
-
-        public async Task<Incident> GetIncidentFromAlertAsync(
-      Guid alertId,
-      CancellationToken cancellationToken)
+        public async Task<Incident?> GetByAlertTraceId(string traceId)
         {
-            return await _context.Alerts
-                .Where(a => a.Id == alertId)
-                .Select(a => a.Incident)
-                .SingleAsync(cancellationToken);
+            return await _context.Incidents
+                .FirstOrDefaultAsync(i =>
+                    i.CorrelatedAlerts.Any(a => a.TraceId == traceId));
         }
+
+        public async Task<Incident> GetByAlertId(Guid alertId)
+        {
+            return await _context.Incidents
+                .FirstOrDefaultAsync(i => i.CorrelatedAlerts.Any(a => a.Id == alertId));
+        }
+
 
         public async Task<List<Incident>> GetAllIncidentsAsync ()
         {

@@ -153,5 +153,10 @@ namespace Application.Services
 
 
         }
+
+        public async Task GetByAlertIdAsync (Guid alertId)
+        {
+            await _incidentService.GetByAlertId(alertId);
+        }
     }
 }

@@ -58,6 +58,12 @@ builder.Services.AddScoped<IAssignmentManager, AssignmentManager>();
 builder.Services.AddScoped<IAlertManager, AlertManager>();
 builder.Services.AddScoped<IUserGetRepository, UserGetRepository>();
 builder.Services.AddScoped<IUserGetService, UserGetService>();
+builder.Services.AddScoped<ICorrelationService, CorrelationService>();
+
+builder.Services.AddScoped<IEvaluationStateRepository, EvaluationStateRepository>();
+builder.Services.AddScoped<IEvaluationStateService, EvaluationStateService>();
+builder.Services.AddScoped<IEvaluateStateManager, EvaluateStateManager>();
+builder.Services.AddScoped<IEvaluationValidator, EvaluationValidator>();
 
 builder.Services.AddScoped<IPlaybookRepository, PlaybookRepository>();
 builder.Services.AddScoped<IPlaybookStepRepository, PlaybookStepRepository>();

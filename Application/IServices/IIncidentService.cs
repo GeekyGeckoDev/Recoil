@@ -7,12 +7,15 @@ namespace Application.IServices
 {
     public interface IIncidentService
     {
-        Task<Incident> GetIncidentFromAlert(Guid alertId, CancellationToken cancellationToken);
 
         Task<List<Incident>> GetAllIncidentsAsync();
 
         Task<Incident> GetIncidentByIdAsync(Guid incidentId);
 
+        Task<Incident?> GetByAlertTraceId(string traceId);
+
         Task UpdateIncidentAsync(Incident incident);
+
+        Task<Incident> GetByAlertId(Guid alertId);
     }
 }

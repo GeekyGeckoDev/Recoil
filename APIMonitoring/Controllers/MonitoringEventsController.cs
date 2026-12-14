@@ -1,4 +1,5 @@
 ﻿using APIMonitoring.Extensions;
+using Application.IServices;
 using Microsoft.AspNetCore.Mvc;
 using Monitoring.Application.Analysis;
 using Monitoring.Application.IServices;
@@ -17,15 +18,18 @@ namespace APIMonitoring.Controllers
 
         private readonly IMonitoringSeverityEvaluator _evaluator;
 
+        private readonly IAlertManager _alertManager;
+
 
 
         public MonitoringEventsController(
             IMonitoringNotifier monitoringNotifier,
-            IMonitoringEventService monitoringEventService, IMonitoringSeverityEvaluator evaluator)
+            IMonitoringEventService monitoringEventService, IMonitoringSeverityEvaluator evaluator, IAlertManager alertManager)
         {
             _monitoringNotifier = monitoringNotifier;
             _monitoringEventService = monitoringEventService;
             _evaluator = evaluator;
+            _alertManager = alertManager;
 
         }
 
@@ -62,13 +66,14 @@ namespace APIMonitoring.Controllers
                 }
             }
 
-            var correlatedEvents =
-                MonitoringEventCorrelationAnalyzer.GroupByExternalEventId(records);
+            var correlatedGroups
+               =
+                MonitoringEventGrouping.GroupByExternalEventId(records);
 
             return Ok(new
             {
                 Received = events.Count,
-                CorrelatedGroups = correlatedEvents.Count
+                CorrelatedGroups = correlatedGroups.Count
             });
         }
     }

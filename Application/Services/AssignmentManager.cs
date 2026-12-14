@@ -48,29 +48,29 @@ namespace Application.Services
 
         public async Task UpdateIncidentAssignmentAsync(AssignmentUpdateDto dto, Guid userId, Guid alertId, CancellationToken cancellationToken)
         {
-            await _unitOfWork.ExecuteAsync(async () =>
-            {
-                var incident = await _incidentService.GetIncidentFromAlert(alertId, cancellationToken);
-                var assignment = await _assignmentService.GetAssignmentFromIncidentAsync(incident.Id);
+            //await _unitOfWork.ExecuteAsync(async () =>
+            //{
+            //    var incident = await _incidentService.GetIncidentFromAlert(alertId, cancellationToken);
+            //    var assignment = await _assignmentService.GetAssignmentFromIncidentAsync(incident.Id);
 
-                var alertDto = new AlertDto
-                {
-                    AcknowledgedAt = DateTime.UtcNow,
-                    AcknowledgedBy = userId
-                };
-
-
-
-                await _alertManager.UpdateAlertAsync(alertDto, alertId);
-
-                assignment.EmployeeId = dto.EmployeeId;
-                assignment.AssignedBy = userId;
-                assignment.AssignedAt = DateTime.UtcNow;
-
-                await _assignmentService.UpdateIncidentAssignmentAsync(assignment);
+            //    var alertDto = new AlertDto
+            //    {
+            //        AcknowledgedAt = DateTime.UtcNow,
+            //        AcknowledgedBy = userId
+            //    };
 
 
-            }, cancellationToken);
+
+            //    await _alertManager.UpdateAlertAsync(alertDto, alertId);
+
+            //    assignment.EmployeeId = dto.EmployeeId;
+            //    assignment.AssignedBy = userId;
+            //    assignment.AssignedAt = DateTime.UtcNow;
+
+            //    await _assignmentService.UpdateIncidentAssignmentAsync(assignment);
+
+
+            //}, cancellationToken);
 
 
         }

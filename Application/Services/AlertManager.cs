@@ -32,14 +32,19 @@ namespace Application.Services
             await _alertService.UpdateAlertAsync(alert);
         }
 
-        public async Task<Guid> CreateAlertAsync (int responseStatus, CreateAlertRequest request, CancellationToken cancellation)
+        public async Task<Guid> CreateAlertAsync (CreateAlertRequest request, CancellationToken cancellation)
         {
-            var config = await _configService.GetConfigByAlertValueAsync(responseStatus);
-
-            request.AlertConfigId = config.Id;
 
             return await _alertService.CreateAlertAsync(request, cancellation);
 
+        }
+
+        public async Task<List<Alert>> GetByTraceSessionIP(
+      string? traceId,
+      Guid? sessionId,
+      string? ip)
+        {
+           return  await _alertService.GetByTraceSessionIP(traceId, sessionId, ip);
         }
     }
 }

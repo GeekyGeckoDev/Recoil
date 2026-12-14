@@ -31,7 +31,7 @@ namespace Application.Services
             return await _evaluationStateRepository.GetEvaluationStateByIdAsync(id);
         }
 
-        public async Task<AlertEvaluationState> GetByConfigAndCorrelationKeyAsync (Guid configId, string correlationKey)
+        public async Task<AlertEvaluationState?> GetByConfigAndCorrelationKeyAsync (Guid configId, string correlationKey)
         {
             return await _evaluationStateRepository.GetByConfigAndCorrelationKeyAsync(configId, correlationKey);
         }

@@ -25,6 +25,7 @@ namespace Application.Services
             {
                 var alert = AlertOperations.Create(AlertMapper.ToAlert(request));
 
+
                 await alertRepository.CreateAlertAsync(alert);
 
                 alertId = alert.Id;
@@ -47,6 +48,14 @@ namespace Application.Services
         public async Task<List<Alert>> GetAllAlertsAsync ()
         {
             return await alertRepository.GetAllAlertsAsync();
+        }
+
+        public async Task<List<Alert>> GetByTraceSessionIP(
+      string? traceId,
+      Guid? sessionId,
+      string? ip)
+        {
+           return await alertRepository.GetByTraceSessionIP(traceId, sessionId, ip);
         }
     }
 }

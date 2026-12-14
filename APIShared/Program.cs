@@ -1,10 +1,14 @@
+using Application.Common.Events;
 using Application.IRepos;
 using Application.IServices;
 using Application.Services;
 using Infrastructure;
+using Infrastructure.Events;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddDbContext<RecoilDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Configuration.GetConnectionString("RecoilDb")));
 
 var signingKey = builder.Configuration["Jwt:SigningKey"]
     ?? throw new InvalidOperationException("JWT Signing Key is missing.");
@@ -38,7 +42,36 @@ builder.Services.AddScoped<IPlaybookManager, PlaybookManager>();
 builder.Services.AddScoped<IUserGetRepository, UserGetRepository>();
 builder.Services.AddScoped<IUserGetService, UserGetService>();
 
+builder.Services.AddScoped<
+    IDomainEventDispatcher,
+    DomainEventDispatcher>();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+// Authentication
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

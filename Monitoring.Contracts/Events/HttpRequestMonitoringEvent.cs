@@ -10,6 +10,8 @@ namespace Monitoring.Contracts.Events
         public string Path { get; set; } = string.Empty;
         public string QueryString { get; set; } = string.Empty;
         public string Host { get; set; } = string.Empty;
+        public string? TraceId { get; set; }
+        public Guid? SessionId { get; set; }
         public string? IpAddress { get; set; }
 
         public int ResponseStatus { get; set; }
@@ -24,5 +26,6 @@ namespace Monitoring.Contracts.Events
         public DateTimeOffset EndTime { get; set; }
 
         public long DurationMilliseconds { get; set; }
+
     }
 }

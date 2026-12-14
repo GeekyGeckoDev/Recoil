@@ -12,6 +12,8 @@ namespace Domain.Events.Alerts
         {
             return new Alert(
                 alert.AlertConfigId,
+                alert.EvaluationStateId,
+                alert.TraceId,
                 alert.ServiceStatusAtFireTime,
                 alert.Message,
                 alert.MessageFingerprint,

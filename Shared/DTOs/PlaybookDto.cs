@@ -21,7 +21,7 @@ namespace Shared.DTOs
 
         public bool IsActive { get; set; }
 
-        public DateTime CreatedAt { get; set; }
+        public DateTimeOffset CreatedAt { get; set; }
         public DateTime ModifiedAt { get; set; }
 
         public Guid CreatedBy { get; set; }

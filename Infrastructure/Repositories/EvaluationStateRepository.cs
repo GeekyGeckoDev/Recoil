@@ -32,11 +32,11 @@ namespace Infrastructure.Repositories
             return await _context.AlertEvaluationStates.FindAsync(id);
         }
 
-        public async Task<AlertEvaluationState> GetByConfigAndCorrelationKeyAsync(Guid configId, string correlationKey)
+        public async Task<AlertEvaluationState?> GetByConfigAndCorrelationKeyAsync(Guid configId, string correlationKey)
         {
-            return await _context.AlertEvaluationStates
+            return _context.AlertEvaluationStates
                .Where(aes => aes.AlertConfigId == configId && aes.CorrelationKey == correlationKey)
-               .FirstAsync();
+               .FirstOrDefault();
 
         }
     }

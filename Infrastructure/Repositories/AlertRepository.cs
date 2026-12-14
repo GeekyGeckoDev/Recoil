@@ -41,5 +41,18 @@ namespace Infrastructure.Repositories
         {
             return _context.Alerts.ToList();
         }
+
+        public async Task<List<Alert>> GetByTraceSessionIP(
+      string? traceId,
+      Guid? sessionId,
+      string? ip)
+        {
+            return  _context.Alerts
+                .Where(a =>
+                    (traceId != null && a.TraceId == traceId ? 1 : 0) +
+                    (sessionId != null && a.SessionId == sessionId ? 1 : 0) +
+                    (ip != null && a.IpAddress == ip ? 1 : 0) >= 2)
+                .ToList();
+        }
     }
 }

@@ -21,7 +21,7 @@ namespace Domain.Entities
         //The process of setting the rules and the thresholds that determine when an alert should be triggered. This could include things like setting a threshold for CPU usage, defining what constitutes an error, etc.
         public Guid? AlertConfigId { get; set; }
 
-        public AlertEvaluationState AlertEvaluationState { get; set; }
+        public Guid EvaluationStateId { get; set; }
 
         public Guid? IncidentId { get; set; }
 
@@ -48,10 +48,14 @@ namespace Domain.Entities
         //How many consecutive failings with the same fingerprint. This is useful for determining if an alert is a one-off event or a recurring issue. For example, if an alert has fired 5 times in a row with the same fingerprint, it might indicate a more serious issue than if it only fired once.
         public int? OccurrenceCount { get; set; } = 1;
 
+        public Guid? SessionId { get; set; }
+
+        public string? TraceId { get; set; }
+
+        public string IpAddress { get; set; }
+
         public DateTimeOffset? AcknowledgedAt { get; set; }
         public Guid? AcknowledgedBy { get; set; }
-
-        public IncidentAssignment? Assignment { get; set; }
 
         public AlertSource Source { get; set; } = AlertSource.Internal;
 
@@ -62,12 +66,10 @@ namespace Domain.Entities
 
         public AlertConfig? AlertConfig { get; set; }
 
-        public Incident? Incident { get; set; }
-
         public WebhookRequestLog? SourceRequestLog { get; set; }
 
         public Alert(
-    Guid? alertConfigId,
+    Guid? alertConfigId,Guid evaluationStateId,string traceId,
     ServiceStatus impactAtFireTime,
     string message,
     string messageFingerprint,
@@ -76,6 +78,8 @@ namespace Domain.Entities
         {
             Id = Guid.NewGuid();
             AlertConfigId = alertConfigId;
+            EvaluationStateId = evaluationStateId;
+            TraceId = traceId;
             ServiceStatusAtFireTime = impactAtFireTime;
             Message = message;
             MessageFingerprint = messageFingerprint;

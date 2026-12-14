@@ -1,5 +1,6 @@
 ﻿using Application.IRepos;
 using Application.IServices;
+using Application.SharedOrchestration;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Events.Alerts;
@@ -15,39 +16,58 @@ namespace Application.Common.Events.EventHandlers
         private readonly IIncidentRepository _incidentRepository;
         private readonly IAssignmentManager _assignmentManager;
 
-        public CreateIncidentFromAlertHandler(IIncidentRepository incidentRepository, IAssignmentManager assignmentManager)
+        private readonly IIncidentAutomaticService _automaticService;
+
+        private readonly IAlertIncidentOrchestration _orchestration;
+
+        private readonly IPlaybookService _playbookService;
+
+        public CreateIncidentFromAlertHandler(IIncidentRepository incidentRepository, IAssignmentManager assignmentManager, IPlaybookService playbookService, ICorrelationService correlationService, IAlertIncidentOrchestration orchestration, IIncidentAutomaticService automaticService)
         {
             _incidentRepository = incidentRepository;
             _assignmentManager = assignmentManager;
+            _automaticService = automaticService;
+            _playbookService = playbookService;
+            _orchestration = orchestration;
 
         }
         public async Task HandleAsync(AlertCreatedEvent domainEvent, CancellationToken cancellation = default)
         {
             var alert = domainEvent.Alert;
 
-            var incident = new Incident
+            var correlatedincident = await _orchestration.EvaluateAndProcessCorrelationAsync(domainEvent.Alert.TraceId, domainEvent.Alert.SessionId, domainEvent.Alert.IpAddress);
+
+            if(correlatedincident != null)
             {
-                Id = Guid.NewGuid(),
+                await _automaticService.AddCorrelatedAlertAsync(correlatedincident, alert);
 
-                Title = $"Alert from {alert.Source}",
-                Description = alert.Message,
-                Source = alert.Source.ToString(),
-                StartDateTime = alert.FiredAt.UtcDateTime,
-                Impact = alert.ServiceStatusAtFireTime,
-                Status = IncidentStatus.Investigating
-            };
+            }
 
-            alert.IncidentId = incident.Id;
-            alert.Incident = incident;
+            else
+            {
 
-            await _incidentRepository.CreateIncidentAsync(incident);
+                var incident = new Incident
+                {
+                    Id = Guid.NewGuid(),
+                    Title = $"Alert from {alert.Source}",
+                    Description = alert.Message,
+                    Source = alert.Source.ToString(),
+                    StartDateTime = alert.FiredAt.UtcDateTime,
+                    Impact = alert.ServiceStatusAtFireTime,
+                    Status = IncidentStatus.Investigating,
 
-            var assignment = await _assignmentManager.HandleAssignmentCreationAsync(incident);
+                    CorrelatedAlerts = new List<Alert> { alert }
+                };
 
-            alert.Assignment = assignment;
+                await _incidentRepository.CreateIncidentAsync(incident);
 
-            incident.Assignments ??= new List<IncidentAssignment>();
-            incident.Assignments.Add(assignment);
+                var assignment = await _assignmentManager.HandleAssignmentCreationAsync(incident);
+
+                incident.Assignments ??= new List<IncidentAssignment>();
+                incident.Assignments.Add(assignment);
+
+            }
+
         }
 
     }

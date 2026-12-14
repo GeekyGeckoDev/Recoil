@@ -31,14 +31,17 @@ namespace Monitoring.AspNetCore.Middleware
         }
 
         private static HttpRequestMonitoringEvent CreateMonitoringEvent(
-      CapturedRequest request,
-      CapturedResponse response,
-      long durationMilliseconds,
-      Guid externalEventId)
+       CapturedRequest request,
+       CapturedResponse response,
+       long durationMilliseconds,
+       Guid externalEventId)
         {
             return new HttpRequestMonitoringEvent
             {
                 ExternalEventId = externalEventId,
+
+                TraceId = Activity.Current?.TraceId.ToString(),
+                SessionId = request.SessionId,
 
                 Method = request.Method,
                 Path = request.Path,
@@ -74,6 +77,8 @@ namespace Monitoring.AspNetCore.Middleware
             context.Items[MonitoringRequestContext.ExternalEventIdKey] =
                 externalEventId;
 
+            var sessionId = context.User.FindFirst("SessionId")?.Value;
+
             var stopwatch = Stopwatch.StartNew();
 
             var requestLog = await LogRequestAsync(context);
@@ -89,11 +94,6 @@ namespace Monitoring.AspNetCore.Middleware
 
             var queued = _eventQueue.TryEnqueue(monitoringEvent);
 
-            Console.WriteLine(
-                $"Monitoring event queued: {queued} | " +
-                $"EventId: {monitoringEvent.EventId} | " +
-                $"ExternalEventId: {monitoringEvent.ExternalEventId}");
-        }
 
         private bool ShouldExclude(HttpContext context)
         {
@@ -139,6 +139,13 @@ namespace Monitoring.AspNetCore.Middleware
                 QueryString = request.QueryString.Value ?? string.Empty,
                 Host = request.Host.Value,
                 IpAddress = context.Connection.RemoteIpAddress?.ToString(),
+
+                SessionId = Guid.TryParse(
+                    context.User.FindFirst("SessionId")?.Value,
+                    out var sessionId)
+                        ? sessionId
+                        : null,
+
                 StartTime = DateTimeOffset.UtcNow,
 
                 Headers = request.Headers

@@ -45,6 +45,10 @@ builder.Services.AddScoped<IImpactChangeRepository, ImpactChangeRepository>();
 builder.Services.AddScoped<IImpactChangeService, ImpactChangeService>();
 builder.Services.AddScoped<IImpactChangeManager, ImpactChangeManager>();
 
+builder.Services.AddScoped<IConfigRepository, ConfigRepository>();
+builder.Services.AddScoped<IConfigService, ConfigService>();
+builder.Services.AddScoped<IConfigManager, ConfigManager>();
+
 builder.Services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();

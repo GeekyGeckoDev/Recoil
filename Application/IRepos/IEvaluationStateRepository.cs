@@ -13,6 +13,6 @@ namespace Application.IRepos
 
         Task<AlertEvaluationState?> GetEvaluationStateByIdAsync(Guid id);
 
-        Task<AlertEvaluationState> GetByConfigAndCorrelationKeyAsync(Guid configId, string correlationKey);
+        Task<AlertEvaluationState?> GetByConfigAndCorrelationKeyAsync(Guid configId, string correlationKey);
     }
 }

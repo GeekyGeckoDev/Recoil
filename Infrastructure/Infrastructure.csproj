@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Persistence\Configuration\**" />
+    <EmbeddedResource Remove="Persistence\Configuration\**" />
+    <None Remove="Persistence\Configuration\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
@@ -35,10 +41,6 @@
 
   <ItemGroup>
     <None Include="C:\Users\Rebel\Desktop\Recoil\Recoil\Infrastructure\.editorconfig" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Persistence\Configuration\Monitoring\" />
   </ItemGroup>
 
 </Project>

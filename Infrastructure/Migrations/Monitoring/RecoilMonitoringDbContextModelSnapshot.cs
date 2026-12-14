@@ -51,6 +51,9 @@ namespace Infrastructure.Migrations.Monitoring
                     b.Property<int?>("ResponseStatus")
                         .HasColumnType("int");
 
+                    b.Property<string>("TraceId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("MonitoringEventRecords");

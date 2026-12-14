@@ -12,6 +12,8 @@ namespace Monitoring.AspNetCore.Models
         public string Host { get; set; } = string.Empty;
         public string? IpAddress { get; set; }
 
+        public Guid? SessionId { get; set; }
+
         public Dictionary<string, string> Headers { get; set; } = [];
 
         public string? Body { get; set; }

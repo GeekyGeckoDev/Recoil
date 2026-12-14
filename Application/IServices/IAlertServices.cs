@@ -17,5 +17,10 @@ namespace Application.IServices
         Task<Alert> GetAlertByIdAsync(Guid alertId);
 
         Task<List<Alert>> GetAllAlertsAsync();
+
+        Task<List<Alert>> GetByTraceSessionIP(
+      string? traceId,
+      Guid? sessionId,
+      string? ip);
     }
 }

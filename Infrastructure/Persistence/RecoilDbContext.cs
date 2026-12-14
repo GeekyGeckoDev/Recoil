@@ -30,6 +30,8 @@ namespace Infrastructure.Persistence
         public DbSet<User> Users { get; set; }
 
         public DbSet<Evidence> Evidence { get; set; }
+
+        public DbSet<EvidenceCollection> EvidenceCollections { get; set; }
         public DbSet<Incident> Incidents { get; set; }
 
         public DbSet<IncidentAssignment> IncidentAssignments { get; set; }
@@ -50,6 +52,8 @@ namespace Infrastructure.Persistence
         public DbSet<ExceptionLog> ExceptionLogs { get; set; }
         public DbSet<WatchLog> WatchLogs { get; set; }
         public DbSet<SecurityEvent> SecurityEvents { get; set; }
+
+        public DbSet<IncidentMonitoringEvent> IncidentMonitoringEvents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -83,18 +87,18 @@ namespace Infrastructure.Persistence
                  v, (JsonSerializerOptions?)null)
              ?? new Dictionary<string, object>());
 
-            modelBuilder.Entity<AlertEvaluationState>()
-                .HasIndex(x => new
-                {
-                    x.AlertConfigId,
-                    x.CorrelationKey
-                }).IsUnique();
+            //modelBuilder.Entity<AlertEvaluationState>()
+            //    .HasIndex(x => new
+            //    {
+            //        x.AlertConfigId,
+            //        x.CorrelationKey
+            //    }).IsUnique();
         }
 
 
 
         public override async Task<int> SaveChangesAsync(
-    CancellationToken cancellationToken = default)
+CancellationToken cancellationToken = default)
         {
             SetAuditTimestamps();
 

@@ -37,7 +37,9 @@ namespace Application.AuthApp
             {
                 new Claim(ClaimTypes.Name, user.FirstName),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Role, user.Role.ToString())
+                new Claim(ClaimTypes.Role, user.Role.ToString()),
+
+                new Claim("SessionId", Guid.NewGuid().ToString())
             };
 
             var key = new SymmetricSecurityKey(
@@ -82,9 +84,15 @@ namespace Application.AuthApp
         private async Task<string> GenerateAndSaveRefreshTokenAsync(User user)
         {
             var refreshToken = GenerateRefreshToken();
+
+            if (user.SessionId == Guid.Empty)
+                user.SessionId = Guid.NewGuid();
+
             user.RefreshToken = refreshToken;
             user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(1);
+
             await _userCrudService.UpdateUserAsync(user);
+
             return refreshToken;
         }
 

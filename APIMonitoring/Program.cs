@@ -22,6 +22,8 @@ builder.Services.AddDbContext<RecoilMonitoringDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("MonitoringConnection")));
 builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IAlertManager, AlertManager>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

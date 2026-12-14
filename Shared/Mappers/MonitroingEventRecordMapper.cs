@@ -29,22 +29,33 @@ namespace Shared.Mappers
             };
             return new MonitoringEventRecord
             {
-                    Id = Guid.NewGuid(),
+                Id = Guid.NewGuid(),
                 ExternalEventId = monitoringEvent.ExternalEventId,
+
+                TraceId = monitoringEvent is HttpRequestMonitoringEvent httpRequest
+         ? httpRequest.TraceId
+         : null,
+
+                SessionId = monitoringEvent is HttpRequestMonitoringEvent sessionEvent
+         ? sessionEvent.SessionId
+         : null,
+
+                IpAddress = monitoringEvent is HttpRequestMonitoringEvent ipEvent
+         ? ipEvent.IpAddress
+         : null,
+
                 EventType = monitoringEvent.GetType().Name,
-                    ReceivedAt = DateTimeOffset.UtcNow,
+                ReceivedAt = DateTimeOffset.UtcNow,
 
-                    ResponseStatus = monitoringEvent is HttpRequestMonitoringEvent httpEvent
-                ? httpEvent.ResponseStatus
-                : null,
+                ResponseStatus = monitoringEvent is HttpRequestMonitoringEvent httpEvent
+         ? httpEvent.ResponseStatus
+         : null,
 
-                        DurationMilliseconds = monitoringEvent is HttpRequestMonitoringEvent http
-                ? http.DurationMilliseconds
-                : null,
+                DurationMilliseconds = monitoringEvent is HttpRequestMonitoringEvent http
+         ? http.DurationMilliseconds
+         : null,
 
-                        Payload = JsonSerializer.Serialize(
-                payload,
-                payload.GetType())
+                Payload = JsonSerializer.Serialize(payload, payload.GetType())
             };
         }
 

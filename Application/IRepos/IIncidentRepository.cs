@@ -11,12 +11,13 @@ namespace Application.IRepos
 
         Task UpdateIncidentAsync(Incident incident);
 
+        Task<Incident?> GetByAlertTraceId(string traceId);
+
         Task<Incident> GetIncidentById(Guid id);
 
         Task<List<Incident>> GetAllIncidentsAsync();
 
-        Task<Incident> GetIncidentFromAlertAsync(
-      Guid alertId,
-      CancellationToken cancellationToken);
+        Task<Incident> GetByAlertId(Guid alertId);
+
     }
 }

@@ -3,6 +3,9 @@
 @using Domain.Enums
 @using Microsoft.AspNetCore.Components.Forms
 @using Shared.DTOs
+@using UI.Clients
+@rendermode InteractiveServer
+@inject PlaybookClient _playbookClient
 
 <h3>Create Playbook</h3>
 
@@ -235,8 +238,7 @@
             ChecklistItems = step.ChecklistItems
         }).ToList();
 
-        // Send the complete DTO through your client here.
-        // await PlaybookClient.CreatePlaybookAsync(_playbook);
+        await _playbookClient.CreatePlaybookAsync(_playbook);
     }
 
     private class PlaybookStepFormModel

@@ -8,7 +8,7 @@ namespace Application.IServices
 {
     public interface IEvaluateStateManager
     {
-      Task<bool> GetOrCreateEvaluationStateAsync(
+      Task<Guid> GetOrCreateEvaluationStateAsync(
       AlertConfig config,
       string correlationKey,
       DateTimeOffset eventTime, HttpRequestMonitoringEvent monitoringEvent,

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Monitoring.Application.Analysis
 {
-    public static class MonitoringEventCorrelationAnalyzer
+    public static class MonitoringEventGrouping
     {
         public static Dictionary<Guid, List<MonitoringEventRecord>>
             GroupByExternalEventId(

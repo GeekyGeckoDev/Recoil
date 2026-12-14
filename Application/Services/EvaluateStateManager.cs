@@ -24,20 +24,20 @@ namespace Application.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<bool> GetOrCreateEvaluationStateAsync(
+        public async Task<Guid> GetOrCreateEvaluationStateAsync(
       AlertConfig config,
       string correlationKey,
-      DateTimeOffset eventTime, HttpRequestMonitoringEvent monitoringEvent,
+      DateTimeOffset eventTime,
+      HttpRequestMonitoringEvent monitoringEvent,
       CancellationToken cancellationToken)
         {
+            Guid stateId = Guid.Empty;
             bool thresholdReached = false;
 
             await _unitOfWork.ExecuteAsync(async () =>
             {
                 var state = await _evaluationStateService
-                    .GetByConfigAndCorrelationKeyAsync(
-                        config.Id,
-                        correlationKey);
+                    .GetByConfigAndCorrelationKeyAsync(config.Id, correlationKey);
 
                 if (state == null)
                 {
@@ -46,8 +46,8 @@ namespace Application.Services
                         Id = Guid.NewGuid(),
                         AlertConfigId = config.Id,
                         CorrelationKey = correlationKey,
-                        ConsecutiveFailures = 0,
-                        ConsecutiveSuccesses = 0,
+                        ConsecutiveFailures = 5,
+                        ConsecutiveSuccesses = 3,
                         WindowStartedAt = eventTime.UtcDateTime,
                         LastEvaluatedAt = eventTime.UtcDateTime,
                         IsTriggered = false,
@@ -55,19 +55,25 @@ namespace Application.Services
                         ModifiedAt = DateTime.UtcNow
                     };
 
-                    await _evaluationStateService
-                        .CreateEvaluationStateAsync(state);
+                    await _evaluationStateService.CreateEvaluationStateAsync(state);
+                }
+
+                if (state != null)
+                {
+
+                    await _evaluationStateService.UpdateEvaluationStateAsync(state);
+
                 }
 
                 thresholdReached = _validator.EvaluateThreshold(
-                    state,
-                    config, monitoringEvent);
+                  state,
+                  config, monitoringEvent);
 
-                await _evaluationStateService.UpdateEvaluationStateAsync(state);
+                stateId = state.Id;
 
             }, cancellationToken);
 
-            return thresholdReached;
+            return stateId;
         }
     }
 }

@@ -147,7 +147,7 @@
 </div>
 
 @code {
-    private string _alertValue = string.Empty;
+    private int _alertValue = 0;
     private int _failureThreshold = 5;
     private int _successThreshold = 3;
     private string? _description;
@@ -162,7 +162,7 @@
 
     private async Task CreateConfig()
     {
-        if (string.IsNullOrWhiteSpace(_alertValue))
+        if (_alertValue == 0)
         {
             _errorMessage = "Alert value is required.";
             return;

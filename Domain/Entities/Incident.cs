@@ -35,6 +35,11 @@ namespace Domain.Entities
 
         public DateTime ModifiedAt { get; set; }
 
+        public ICollection<Alert> CorrelatedAlerts { get; set; }
+
+        public ICollection<IncidentMonitoringEvent> MonitoringEvents { get; set; }
+    = new List<IncidentMonitoringEvent>();
+
         public ICollection<IncidentTimelineEvent> TimelineEvents { get; set; } = [];
 
         public ICollection<IncidentImpactChange> ImpactChanges { get; set; } = [];

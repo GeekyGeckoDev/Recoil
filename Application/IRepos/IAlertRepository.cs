@@ -14,5 +14,10 @@ namespace Application.IRepos
         Task<Alert> GetAlertByIdAsync(Guid id);
 
         Task<List<Alert>> GetAllAlertsAsync();
+
+        Task<List<Alert>> GetByTraceSessionIP(
+      string? traceId,
+      Guid? sessionId,
+      string? ip);
     }
 }

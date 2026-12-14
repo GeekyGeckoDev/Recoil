@@ -37,10 +37,10 @@ namespace Infrastructure.Migrations
                     b.Property<Guid?>("AlertConfigId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("AlertEvaluationStateId")
+                    b.Property<Guid?>("AlertEvaluationStateId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("AssignmentId")
+                    b.Property<Guid>("EvaluationStateId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("FiredAt")
@@ -78,13 +78,14 @@ namespace Infrastructure.Migrations
                     b.Property<string>("SourceUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TraceId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AlertConfigId");
 
                     b.HasIndex("AlertEvaluationStateId");
-
-                    b.HasIndex("AssignmentId");
 
                     b.HasIndex("IncidentId");
 
@@ -99,11 +100,13 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("AlertValue")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("AlertValue")
+                        .HasColumnType("int");
 
                     b.Property<int>("Comparison")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CorrelationStrategy")
                         .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -154,20 +157,20 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<bool>("IsTriggered")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("LastEvaluatedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("LastEvaluatedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTime>("ModifiedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("WindowStartedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("WindowStartedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.HasKey("Id");
 
@@ -484,54 +487,6 @@ namespace Infrastructure.Migrations
                     b.ToTable("IncidentTimelineEvents");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Monitoring.SecurityEvent", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AssetId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EventType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ExternalEventId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("IpAddress")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Metadata")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<DateTimeOffset>("ReceivedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Source")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SecurityEvents");
-                });
-
             modelBuilder.Entity("Domain.Entities.Playbook", b =>
                 {
                     b.Property<Guid>("Id")
@@ -541,8 +496,8 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -744,11 +699,9 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Monitoring.Domain.Entites.ApplicationLog", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CallingMethod")
                         .IsRequired()
@@ -758,9 +711,19 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("DurationMilliseconds")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("EventId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ExternalEventId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("LineNumber")
                         .HasColumnType("int");
@@ -773,8 +736,27 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTimeOffset>("OcurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ResponseStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SourceEventId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("TraceId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -828,6 +810,54 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ExceptionLogs");
+                });
+
+            modelBuilder.Entity("Monitoring.Domain.Entites.SecurityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExternalEventId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IpAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Metadata")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SecurityEvents");
                 });
 
             modelBuilder.Entity("Monitoring.Domain.Entites.WatchLog", b =>
@@ -899,18 +929,12 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("AlertConfigId");
 
-                    b.HasOne("Domain.Entities.AlertEvaluationState", "AlertEvaluationState")
+                    b.HasOne("Domain.Entities.AlertEvaluationState", null)
                         .WithMany("Alerts")
-                        .HasForeignKey("AlertEvaluationStateId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AlertEvaluationStateId");
 
-                    b.HasOne("Domain.Entities.IncidentAssignment", "Assignment")
-                        .WithMany()
-                        .HasForeignKey("AssignmentId");
-
-                    b.HasOne("Domain.Entities.Incident", "Incident")
-                        .WithMany()
+                    b.HasOne("Domain.Entities.Incident", null)
+                        .WithMany("CorrelatedAlerts")
                         .HasForeignKey("IncidentId");
 
                     b.HasOne("Domain.Entities.WebhookRequestLog", "SourceRequestLog")
@@ -918,12 +942,6 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("SourceRequestLogId");
 
                     b.Navigation("AlertConfig");
-
-                    b.Navigation("AlertEvaluationState");
-
-                    b.Navigation("Assignment");
-
-                    b.Navigation("Incident");
 
                     b.Navigation("SourceRequestLog");
                 });
@@ -1024,6 +1042,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Incident", b =>
                 {
                     b.Navigation("Assignments");
+
+                    b.Navigation("CorrelatedAlerts");
 
                     b.Navigation("EvidenceCollections");
 
